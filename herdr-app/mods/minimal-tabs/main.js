@@ -53,8 +53,12 @@ export default class Tabs extends View {
     const button = (id, label, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
     const item = (c, i) => {
-      const program = panes().find(p => p.tab === c.id && p.program?.agent)?.program ?? panes().find(p => p.tab === c.id)?.program;
-      const name = /^(?:tb)?\d+$/.test(c.name) ? `${c.name.replace(/^tb/, "")}:${program?.name ?? "Terminal"}` : c.name;
+      const tabPanes = panes().filter(p => p.tab === c.id);
+      const program = tabPanes.find(p => p.program?.agent)?.program ?? tabPanes[0]?.program;
+      const processNames = tabPanes.map(p => p.program?.name || p.name || p.title || "Terminal");
+      const name = tabPanes.length > 1
+        ? `${c.index}:${processNames.join(" | ")}`
+        : /^(?:tb)?\d+$/.test(c.name) ? `${c.name.replace(/^tb/, "")}:${program?.name ?? "Terminal"}` : c.name;
       return h_flex().id(`tab-${c.id}`).h(36).px(10).gap(7).rounded(7).items_center().flex_none().text_size(24)
         .bg(c.active ? t.raised : t.chrome).text_color(c.active ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover))
@@ -65,7 +69,7 @@ export default class Tabs extends View {
           else run("tab.select", { id: c.id });
         })
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
-        .child(div().max_w(170).truncate().child(c.zoomed ? `${name} Z` : name))
+        .child(div().max_w(tabPanes.length > 1 ? 360 : 170).truncate().child(c.zoomed ? `${name} Z` : name))
         .when(c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
         .when(c.status === "blocked" || c.status === "done", el => el.child(div().size(6).rounded(3).bg(t[c.status])))
         ;
