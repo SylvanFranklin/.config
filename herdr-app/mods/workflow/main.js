@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { nextCommand, run, home, focused } from "herdr";
+import { nextCommand, run, home, focused, panes } from "herdr";
 import { goFolder } from "./locations.js";
 export default class Workflow extends View {
   init(_props, cx) {
@@ -9,6 +9,16 @@ export default class Workflow extends View {
       if (Object.prototype.hasOwnProperty.call(roots, c)) goFolder(home() + roots[c]);
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"] });
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
+      else if (c === "close-pane") {
+        const current = focused();
+        if (current?.pane && current.tab) {
+          const tabPanes = panes().filter(p => p.tab === current.tab);
+          if (tabPanes.some(p => p.pane === current.pane)) {
+            if (tabPanes.length === 1) run("tab.close", { id: current.tab });
+            else run("pane.close", { pane: current.pane });
+          }
+        }
+      }
       else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"] });
       else if (c === "codex-split") run("pane.split", { direction: "right", argv: ["codex", "--no-alt-screen"] });
       else if (c === "claude") run("tab.new", { argv: ["claude"] });
