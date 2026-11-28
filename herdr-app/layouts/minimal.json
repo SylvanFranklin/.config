@@ -136,7 +136,9 @@
   "terminal_opacity": 1,
   "divider": {
     "width": 1,
-    "color": "#ffffff"
+    "color": "chrome",
+    "hover": "chrome",
+    "active": "chrome"
   },
   "gap": 12
 }
