@@ -218,7 +218,19 @@ export default class Agents extends View {
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
     const sort = sortOf();
-    let list = agents();
+    const tabs = spaces().flatMap(s => s.tabs);
+    const label = (a) => {
+      const tab = tabs.find(tab => tab.id === a.tab);
+      return tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
+    };
+    // Codex can report a status before it supplies a conversation title.
+    const untitledCodex = (a) => {
+      if (![a.app, a.program?.key, a.program?.name].some(v => (v ?? "").toLowerCase() === "codex")) return false;
+      const name = clean(label(a));
+      return !name || /^codex$/i.test(name) || /^\d+$/.test(name)
+        || name === a.address || name === a.address.split("/").pop() || /^t\d[\da-z]*$/i.test(name);
+    };
+    let list = agents().filter(a => !untitledCodex(a));
     this.listed = new Map(list.map((a) => [a.address, a.status]));
     const all = terminals();
     this.migratePins(all);
@@ -271,11 +283,6 @@ export default class Agents extends View {
     // A row reads "space \u00b7 detail": the detail is a tab someone named or the
     // agent's own title, never an automatic tab number unless two rows would
     // otherwise read the same.
-    const tabs = spaces().flatMap(s => s.tabs);
-    const label = (a) => {
-      const tab = tabs.find(tab => tab.id === a.tab);
-      return tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
-    };
     const detail = new Map(list.map(a => [a.address, /^\d+$/.test(label(a)) ? null : label(a)]));
     const seen = {};
     for (const a of list) { const k = `${a.space_name}\u0000${detail.get(a.address) ?? ""}`; seen[k] = (seen[k] ?? 0) + 1; }
