@@ -40,6 +40,7 @@ function title(tab, l) {
   return (tab.name === prog || !tab.named) && telling ? live : tab.name;
 }
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
+const agentColor = (t, status) => status === "working" ? t.ansi3 : status === "done" ? t.ansi4 : "#ffffff";
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
 // blocked. It's never done: it reports to its parent, and the parent's done is the news.
 const kidStatus = (k, listed) => {
@@ -208,7 +209,7 @@ export default class Agents extends View {
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
-      .child(div().flex_1().truncate().text_color(t[st] ?? t.dim).child(k.name || k.template || k.program?.name || k.address));
+      .child(div().flex_1().truncate().text_color(agentColor(t, st)).when(on, el => el.font_bold()).child(k.name || k.template || k.program?.name || k.address));
   }
 
   // compact: a ! for blocked where a header already says "Needs you".
@@ -319,7 +320,7 @@ export default class Agents extends View {
           .gap(4)
           .hover((s) => s.bg(t.hover))
           .on_click(() => run("pane.focus", { pane: a.pane }))
-          .child(div().flex_1().min_w(0).whitespace_nowrap().text_right().text_color(t.muted).child(String(i + 1)))
+          .child(div().flex_1().min_w(0).whitespace_nowrap().text_right().text_color(agentColor(t, a.status)).when(a.focused, el => el.font_bold()).child(String(i + 1)))
           .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a, true)));
       }
       const session = more || a.title;
@@ -343,7 +344,7 @@ export default class Agents extends View {
             cx.notify();
           })).child(pic)))
         .child(h_flex().flex_1().min_w(0).gap(5).items_center()
-          .child(div().flex_1().min_w(0).truncate().text_color(a.focused ? "#d4d9d5" : (t[SECTION_STATUS[rankOf(a)]] ?? t.dim)).when(a.focused, el => el.font_bold()).child(`${i + 1}:${name}`))
+          .child(div().flex_1().min_w(0).truncate().text_color(agentColor(t, a.status)).when(a.focused, el => el.font_bold()).child(`${i + 1}:${name}`))
           )
         .when(Boolean(machine), el => el.child(div().text_size(13).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
