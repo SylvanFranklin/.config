@@ -3,6 +3,7 @@
     "cmd-f": "mod.open:location-picker",
     "cmd-s": "layout.toggle:sidebar",
     "cmd-e": "workflow.codex",
+    "cmd-shift-e": "workflow.codex-split",
     "cmd-=": "app.zoom_in",
     "cmd-+": "app.zoom_in",
     "cmd--": "app.zoom_out",
