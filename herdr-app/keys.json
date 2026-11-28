@@ -8,7 +8,7 @@
     "cmd-+": "app.zoom_in",
     "cmd--": "app.zoom_out",
     "cmd-t": "tab.new",
-    "cmd-w": "tab.close",
+    "cmd-w": "workflow.close-pane",
     "cmd-,": "app.settings",
     "cmd-1": "tab.select:1",
     "cmd-2": "tab.select:2",
