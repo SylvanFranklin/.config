@@ -31,7 +31,7 @@
     "cmd-]": "agent.next",
     "cmd-[": "agent.prev",
     "cmd-shift-l": "layout.switch",
-    "cmd-n": "space.new",
+    "cmd-n": "minimal-agents.next",
     "cmd-p": "mod.open:picker",
     "cmd-shift-p": "app.palette",
     "cmd-d": "workflow.claude",

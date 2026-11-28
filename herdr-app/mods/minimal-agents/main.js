@@ -3,7 +3,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout } from "herdr";
+import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, nextCommand } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -72,6 +72,15 @@ export default class Agents extends View {
   init(_props, cx) {
     if (props()?.sortMenu) return;
     this.folded = new Set();
+    this.visibleAgents = [];
+    cx.spawn(async cx => { for (;;) {
+      const command = await nextCommand();
+      if (command === "next" && this.visibleAgents.length) {
+        const current = focused()?.pane;
+        const index = this.visibleAgents.findIndex(pane => pane === current);
+        run("pane.focus", { pane: this.visibleAgents[(index + 1) % this.visibleAgents.length] });
+      }
+    }});
     // Each agent's last state and when it changed (ms), kept across restarts.
     this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}");
     this.pendingPins = JSON.parse(localStorage.getItem("pins") ?? "[]");
@@ -249,6 +258,7 @@ export default class Agents extends View {
     const pinned = list.filter((a) => a.pinned);
     const rest = list.filter((a) => !a.pinned);
     list = [...pinned, ...rest];
+    this.visibleAgents = list.map((a) => a.pane);
     setAgentOrder(list.map((a) => a.address));
 
     const withKids = (a, i) => {
@@ -322,7 +332,7 @@ export default class Agents extends View {
         .rounded(8)
         .items_center()
         .gap(9)
-        .when(a.focused, (el) => el.bg(t.selected))
+        .when(a.focused, (el) => el.bg(t.raised))
         .cursor_pointer()
         .hover((s) => s.bg(t.hover))
         .on_click(() => run("pane.focus", { pane: a.pane }))
