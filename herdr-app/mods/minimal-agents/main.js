@@ -219,9 +219,13 @@ export default class Agents extends View {
     const collapsed = narrow();
     const sort = sortOf();
     const tabs = spaces().flatMap(s => s.tabs);
+    const allPanes = panes();
     const label = (a) => {
       const tab = tabs.find(tab => tab.id === a.tab);
-      return tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
+      const pane = allPanes.find(p => p.pane === a.pane);
+      if (!tab) return a.title || a.program?.name || "";
+      // Each split has its own title; a tab-wide title belongs to neither pane.
+      return title(tab.panes > 1 ? { ...tab, name: String(tab.index), named: false } : tab, pane);
     };
     // Codex can report a status before it supplies a conversation title.
     const untitledCodex = (a) => {
