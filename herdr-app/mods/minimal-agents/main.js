@@ -343,7 +343,7 @@ export default class Agents extends View {
             cx.notify();
           })).child(pic)))
         .child(h_flex().flex_1().min_w(0).gap(5).items_center()
-          .child(div().flex_1().min_w(0).truncate().text_color(a.focused ? "#d4d9d5" : (t[SECTION_STATUS[rankOf(a)]] ?? t.dim)).when(a.focused, el => el.font_bold()).child(name))
+          .child(div().flex_1().min_w(0).truncate().text_color(a.focused ? "#d4d9d5" : (t[SECTION_STATUS[rankOf(a)]] ?? t.dim)).when(a.focused, el => el.font_bold()).child(`${i + 1}:${name}`))
           )
         .when(Boolean(machine), el => el.child(div().text_size(13).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
