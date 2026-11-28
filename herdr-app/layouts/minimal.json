@@ -24,6 +24,17 @@
                 "weight": 1
               },
               "min": 90
+            },
+            {
+              "id": "spaces",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 90,
+              "content": {
+                "mod": "personal-spaces"
+              }
             }
           ]
         }
