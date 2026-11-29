@@ -9,11 +9,9 @@ const transitionMs = 800;
 const frameMs = 135;
 const clips = { sit: "rise-to-sit", crouch: "crouch" };
 const urgency = { blocked: 2, done: 1 };
-// A click (or Command Y) pats the collie: it dips a little, ducks its head with
-// its ears back and eyes shut, then comes back up. pat-<pose>/000 is the pose,
-// 003 the patted head, 001 and 002 blends between them.
-const pressPx = 7;
-const pressMs = 110;
+// A click (or Command Y) pats the collie: it ducks its head with its ears back
+// and eyes shut, then looks up again. pat-<pose>/000 is the pose, 003 the
+// patted head, 001 and 002 blends between them.
 const patHoldMs = 420;
 const patMs = 520;
 const patFrameMs = 50;
@@ -59,17 +57,14 @@ export default class BorderCollie extends View {
       if (window()?.visible && this.moving) next.notify();
     });
   }
-  // Dip down and play the pat clip. Native motion eases the dip; a short timer
-  // steps the pat frames and stops when the clip ends.
+  // Play the pat clip: a short timer steps its frames and stops when it ends.
   press(cx) {
     goToNeediest();
     this.patAt = Date.now();
-    this.pressed = true;
     cx.notify();
     this.patTimer?.cancel(); // a new press restarts the clip
     this.patTimer = cx.timer.every(patFrameMs, (cx) => {
       const t = Date.now() - this.patAt;
-      if (t >= patHoldMs) this.pressed = false;
       if (t >= patMs) this.patTimer.cancel();
       cx.notify();
     });
@@ -92,7 +87,7 @@ export default class BorderCollie extends View {
     this.step(now);
     let path;
     const pat = this.patAt ? patFrame(now - this.patAt) : null;
-    // Pat only from a still pose; in mid-transition the collie only dips.
+    // Pat only from a still pose; in mid-transition a click only focuses the agent.
     const still = this.amount <= 0 ? "lie" : this.amount >= 1 ? this.pose : null;
     if (pat !== null && still) {
       path = `mods/border-collie/pat-${still}/${String(pat).padStart(3, "0")}.png`;
@@ -109,8 +104,7 @@ export default class BorderCollie extends View {
       // The agent is read again at click time: the list can change after render.
       .on_click((_event, cx) => this.press(cx))
       .child(div().relative().w(175).h(175)
-        .child(image(path).absolute().left(0).top(this.pressed ? pressPx : 0).w(175).h(175)
-          .transition("top", { duration: pressMs, easing: "ease-out" }))
+        .child(image(path).absolute().left(0).top(0).w(175).h(175))
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
         .when(still !== null, el => el.children([1, 2, 3].map(n =>
           image(`mods/border-collie/pat-${still}/00${n}.png`)
