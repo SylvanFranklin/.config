@@ -9,6 +9,9 @@ const transitionMs = 800;
 const frameMs = 135;
 const clips = { sit: "rise-to-sit", crouch: "crouch" };
 const urgency = { blocked: 2, done: 1 };
+// A click (or Command Y) presses the collie down a little and lets it spring back.
+const pressPx = 7;
+const pressMs = 110;
 
 // The agent that needs the person most: blocked before done, then the latest change.
 function neediestAgent() {
@@ -35,12 +38,25 @@ export default class BorderCollie extends View {
     this.amount = 0;        // 0 = lying, 1 = fully in this.pose
     this.lastTick = Date.now();
     // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
-    cx.spawn(async () => {
-      for (;;) if (await nextCommand() === "go") goToNeediest();
+    cx.spawn(async (cx) => {
+      for (;;) if (await nextCommand() === "go") this.press(cx);
     });
     // Redraw only while something moves: a transition or the lying loop.
     cx.timer.every(frameMs, (next) => {
       if (window()?.visible && this.moving) next.notify();
+    });
+  }
+  // Dip down, then come back up after pressMs. Native motion does the easing.
+  press(cx) {
+    goToNeediest();
+    this.pressCount = (this.pressCount ?? 0) + 1;
+    const count = this.pressCount;
+    this.pressed = true;
+    cx.notify();
+    cx.timer.after(pressMs, (cx) => {
+      if (count !== this.pressCount) return; // a newer press owns the release
+      this.pressed = false;
+      cx.notify();
     });
   }
   step(now) {
@@ -70,8 +86,10 @@ export default class BorderCollie extends View {
     const needy = neediestAgent();
     return div().id("border-collie").size_full().flex().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
-      // Read again at click time: the agent list can change after render.
-      .on_click(() => goToNeediest())
-      .child(image(path).w(175).h(175));
+      // The agent is read again at click time: the list can change after render.
+      .on_click((_event, cx) => this.press(cx))
+      .child(div().relative().w(175).h(175)
+        .child(image(path).absolute().left(0).top(this.pressed ? pressPx : 0).w(175).h(175)
+          .transition("top", { duration: pressMs, easing: "ease-out" })));
   }
 }
