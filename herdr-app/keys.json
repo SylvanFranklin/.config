@@ -1,6 +1,6 @@
 {
   "global": {
-    "cmd-f": "mod.open:location-picker",
+    "cmd-f": "workflow.location",
     "cmd-s": "layout.toggle:sidebar",
     "cmd-e": "workflow.codex",
     "cmd-shift-e": "workflow.codex-split",

@@ -10,12 +10,18 @@ DIRS=(
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/skim-themes.sh"
 
-if [[ $# -eq 1 ]]; then
+list_directories() {
+    fd . "${DIRS[@]}" --type=dir --max-depth=1 --full-path --base-directory "$HOME" \
+        | sed "s|^$HOME/||"
+}
+
+if [[ ${1:-} == --list ]]; then
+    list_directories
+    exit $?
+elif [[ $# -eq 1 ]]; then
     selected=$1
 else
-    selected=$(fd . "${DIRS[@]}" --type=dir --max-depth=1 --full-path --base-directory $HOME \
-        | sed "s|^$HOME/||" \
-        | sk "${SKIM_THEME_SESSION[@]}" )
+    selected=$(list_directories | sk "${SKIM_THEME_SESSION[@]}" )
 
     [[ $selected ]] && selected="$HOME/$selected"
 fi
