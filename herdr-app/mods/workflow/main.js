@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { nextCommand, run, home, focused, panes, exec } from "herdr";
+import { nextCommand, run, home, focused, panes, exec, spaces, readTextFile } from "herdr";
 import { goFolder } from "./locations.js";
 export default class Workflow extends View {
   init(_props, cx) {
@@ -7,7 +7,8 @@ export default class Workflow extends View {
       const c = await nextCommand();
       const roots = { notes: "/Documents/notes", projects: "/Documents/projects", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
       if (Object.prototype.hasOwnProperty.call(roots, c)) goFolder(home() + roots[c]);
-      else if (c === "location") cx.spawn(async () => { try { await exec("/usr/bin/python3", [home() + "/.config/scripts/herdr-space-picker.py"], { timeout: 600000 }); } catch {} });
+      else if (c === "location") this.openLocation();
+      else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"] });
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
       else if (c === "close-pane") {
@@ -30,5 +31,48 @@ export default class Workflow extends View {
       cx.notify();
     }});
   }
+  openLocation() {
+    const all = spaces();
+    if (this.location && all.some(s => (s.tabs ?? []).some(t => t.name === this.location.name && !this.location.before.includes(t.id)))) return;
+    let local = all.filter(s => !s.machine);
+    if (!local.length) {
+      run("space.new", { folder: home(), machine: "" });
+      local = spaces().filter(s => !s.machine);
+    }
+    const space = local.find(s => s.active) ?? local[0];
+    if (!space) return;
+    const token = `${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+    const path = `/tmp/herdr-space-picker-${token}`;
+    const name = "Choose space";
+    const before = (space.tabs ?? []).map(t => t.id);
+    this.location = { path, name, before, space: space.id };
+    run("tab.new", { space: space.id, folder: home(), name,
+      argv: ["/bin/bash", home() + "/.config/scripts/herdr-space-picker.sh", path] });
+  }
+
+  async finishLocation() {
+    const picker = this.location;
+    if (!picker) return;
+    const selected = await readTextFile(picker.path);
+    if (selected === null || picker !== this.location) return;
+    const all = spaces();
+    const tab = all.find(s => s.id === picker.space)?.tabs?.find(t => t.name === picker.name && !picker.before.includes(t.id));
+    if (tab && selected) {
+      const folder = home() + "/" + selected.replace(/\/+$/, "");
+      // fd can spell a path with different case on a case-insensitive volume.
+      const candidates = all.filter(s => !s.machine && s.folder && s.folder.toLowerCase().replace(/\/+$/, "") === folder.toLowerCase());
+      let existing = candidates.find(s => s.folder.replace(/\/+$/, "") === folder);
+      if (!existing && candidates.length) {
+        const result = await exec("/bin/bash", ["-c", 'for p in "${@:2}"; do if [[ "$1" -ef "$p" ]]; then printf "%s" "$p"; break; fi; done', "picker", folder, ...candidates.map(s => s.folder)]);
+        existing = candidates.find(s => s.folder === result.stdout);
+      }
+      if (existing) run("space.select", { id: existing.id });
+      else run("space.new", { folder, machine: "" });
+    }
+    if (tab) run("tab.close", { id: tab.id, confirmed: true });
+    this.location = null;
+    try { await exec("/bin/rm", ["--", picker.path]); } catch {}
+  }
+
   render() { return div().h(1); }
 }
