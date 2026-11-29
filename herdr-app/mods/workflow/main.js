@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { nextCommand, run, home, focused, panes } from "herdr";
+import { nextCommand, run, home, focused, panes, exec } from "herdr";
 import { goFolder } from "./locations.js";
 export default class Workflow extends View {
   init(_props, cx) {
@@ -7,6 +7,7 @@ export default class Workflow extends View {
       const c = await nextCommand();
       const roots = { notes: "/Documents/notes", projects: "/Documents/projects", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
       if (Object.prototype.hasOwnProperty.call(roots, c)) goFolder(home() + roots[c]);
+      else if (c === "location") cx.spawn(async () => { try { await exec("/usr/bin/python3", [home() + "/.config/scripts/herdr-space-picker.py"], { timeout: 600000 }); } catch {} });
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"] });
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
       else if (c === "close-pane") {
