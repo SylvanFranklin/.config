@@ -5,7 +5,7 @@ export default class Workflow extends View {
   init(_props, cx) {
     cx.spawn(async cx => { for (;;) {
       const c = await nextCommand();
-      const roots = { notes: "/Documents/notes", projects: "/Documents/projects", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
+      const roots = { notes: "/Documents/notes", projects: "/Documents/projects", stormyseas: "/Documents/projects/StormySeas", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
       if (Object.prototype.hasOwnProperty.call(roots, c)) goFolder(home() + roots[c]);
       else if (c === "location") this.openLocation();
       else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
