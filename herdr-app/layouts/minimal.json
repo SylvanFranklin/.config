@@ -11,6 +11,16 @@
       "type": "column",
       "children": [
         {
+          "id": "border-collie",
+          "type": "block",
+          "size": {
+            "px": 195
+          },
+          "content": {
+            "mod": "border-collie"
+          }
+        },
+        {
           "id": "spaces",
           "type": "block",
           "content": {
