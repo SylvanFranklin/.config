@@ -11,32 +11,15 @@
       "type": "column",
       "children": [
         {
-          "id": "sidebar-lists",
-          "type": "column",
-          "children": [
-            {
-              "id": "agents",
-              "type": "block",
-              "content": {
-                "mod": "minimal-agents"
-              },
-              "size": {
-                "weight": 1
-              },
-              "min": 90
-            },
-            {
-              "id": "spaces",
-              "type": "block",
-              "size": {
-                "weight": 1
-              },
-              "min": 90,
-              "content": {
-                "mod": "personal-spaces"
-              }
-            }
-          ]
+          "id": "spaces",
+          "type": "block",
+          "content": {
+            "mod": "spaces-agents"
+          },
+          "size": {
+            "weight": 1
+          },
+          "min": 90
         }
       ],
       "size": {
