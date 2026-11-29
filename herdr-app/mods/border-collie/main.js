@@ -9,9 +9,22 @@ const transitionMs = 800;
 const frameMs = 135;
 const clips = { sit: "rise-to-sit", crouch: "crouch" };
 const urgency = { blocked: 2, done: 1 };
-// A click (or Command Y) presses the collie down a little and lets it spring back.
+// A click (or Command Y) pats the collie: it dips a little, ducks its head with
+// its ears back and eyes shut, then comes back up. pat-<pose>/000 is the pose,
+// 003 the patted head, 001 and 002 blends between them.
 const pressPx = 7;
 const pressMs = 110;
+const patHoldMs = 420;
+const patMs = 520;
+const patFrameMs = 50;
+function patFrame(t) {
+  if (t < patFrameMs) return 1;
+  if (t < 2 * patFrameMs) return 2;
+  if (t < patHoldMs) return 3;
+  if (t < patHoldMs + patFrameMs) return 2;
+  if (t < patMs) return 1;
+  return null;
+}
 
 // The agent that needs the person most: blocked before done, then the latest change.
 function neediestAgent() {
@@ -46,16 +59,18 @@ export default class BorderCollie extends View {
       if (window()?.visible && this.moving) next.notify();
     });
   }
-  // Dip down, then come back up after pressMs. Native motion does the easing.
+  // Dip down and play the pat clip. Native motion eases the dip; a short timer
+  // steps the pat frames and stops when the clip ends.
   press(cx) {
     goToNeediest();
-    this.pressCount = (this.pressCount ?? 0) + 1;
-    const count = this.pressCount;
+    this.patAt = Date.now();
     this.pressed = true;
     cx.notify();
-    cx.timer.after(pressMs, (cx) => {
-      if (count !== this.pressCount) return; // a newer press owns the release
-      this.pressed = false;
+    this.patTimer?.cancel(); // a new press restarts the clip
+    this.patTimer = cx.timer.every(patFrameMs, (cx) => {
+      const t = Date.now() - this.patAt;
+      if (t >= patHoldMs) this.pressed = false;
+      if (t >= patMs) this.patTimer.cancel();
       cx.notify();
     });
   }
@@ -76,7 +91,12 @@ export default class BorderCollie extends View {
     const now = Date.now();
     this.step(now);
     let path;
-    if (this.pose === "lie" || this.amount <= 0) {
+    const pat = this.patAt ? patFrame(now - this.patAt) : null;
+    // Pat only from a still pose; in mid-transition the collie only dips.
+    const still = this.amount <= 0 ? "lie" : this.amount >= 1 ? this.pose : null;
+    if (pat !== null && still) {
+      path = `mods/border-collie/pat-${still}/${String(pat).padStart(3, "0")}.png`;
+    } else if (this.pose === "lie" || this.amount <= 0) {
       const frame = Math.floor(now / frameMs) % 20;
       path = `mods/border-collie/alert-rest/${String(frame).padStart(3, "0")}.png`;
     } else {
@@ -90,6 +110,10 @@ export default class BorderCollie extends View {
       .on_click((_event, cx) => this.press(cx))
       .child(div().relative().w(175).h(175)
         .child(image(path).absolute().left(0).top(this.pressed ? pressPx : 0).w(175).h(175)
-          .transition("top", { duration: pressMs, easing: "ease-out" })));
+          .transition("top", { duration: pressMs, easing: "ease-out" }))
+        // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
+        .when(still !== null, el => el.children([1, 2, 3].map(n =>
+          image(`mods/border-collie/pat-${still}/00${n}.png`)
+            .absolute().left(0).top(0).w(175).h(175).opacity(0)))));
   }
 }
