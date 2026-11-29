@@ -97,7 +97,7 @@ alt-shift-m = 'move-workspace-to-monitor --wrap-around next'
 
 # App launchers: open/focus apps on their home workspaces.
 # --repair also returns existing app windows to their home workspace.
-alt-a = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh GHOSTTY com.mitchellh.ghostty"'
+alt-a = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair GHOSTTY dev.herdr.app"'
 alt-b = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair OBSIDIAN md.obsidian"'
 alt-w = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh HELIUM net.imput.helium"'
 alt-d = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair VESKTOP dev.vencord.vesktop"'
@@ -196,7 +196,7 @@ run = 'move-node-to-workspace AGENTHARNESS'
 
 [[on-window-detected]]
 if.app-id = 'dev.herdr.app'
-run = 'move-node-to-workspace AGENTHARNESS'
+run = 'move-node-to-workspace GHOSTTY'
 
 [[on-window-detected]]
 if.app-id = 'md.obsidian'
