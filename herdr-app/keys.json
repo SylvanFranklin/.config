@@ -1,7 +1,8 @@
 {
   "global": {
     "cmd-f": "workflow.location",
-    "cmd-s": "layout.toggle:sidebar",
+    "cmd-s": "workflow.stormyseas",
+    "cmd-shift-s": "layout.toggle:sidebar",
     "cmd-e": "workflow.codex",
     "cmd-shift-e": "workflow.codex-split",
     "cmd-=": "app.zoom_in",
