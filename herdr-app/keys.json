@@ -1,6 +1,7 @@
 {
   "global": {
     "cmd-f": "workflow.location",
+    "cmd-g": "workflow.github",
     "cmd-s": "workflow.stormyseas",
     "cmd-shift-s": "layout.toggle:sidebar",
     "cmd-e": "workflow.codex",

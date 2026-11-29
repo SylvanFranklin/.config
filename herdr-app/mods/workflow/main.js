@@ -10,6 +10,7 @@ export default class Workflow extends View {
       else if (c === "location") this.openLocation();
       else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"] });
+      else if (c === "github") cx.spawn(async () => this.openGithub());
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
       else if (c === "close-pane") {
         const current = focused();
@@ -31,6 +32,25 @@ export default class Workflow extends View {
       cx.notify();
     }});
   }
+  async openGithub() {
+    const space = spaces().find(s => s.active);
+    if (!space) return;
+    const tabs = new Set((space.tabs ?? []).map(t => t.id));
+    const cwd = panes().find(p => tabs.has(p.tab) && p.cwd)?.cwd || space.folder || undefined;
+    try {
+      const result = await exec("git", ["remote", "-v"], { cwd, on: space.machine });
+      if (result.code !== 0) return;
+      const remotes = result.stdout.split("\n").map(line => line.match(/^(\S+)\s+(\S+)\s+\(fetch\)$/)).filter(Boolean);
+      remotes.sort((a, b) => (a[1] === "origin" ? -1 : 0) - (b[1] === "origin" ? -1 : 0));
+      for (const remote of remotes) {
+        const match = remote[2].match(/^(?:https?:\/\/(?:[^@/]+@)?github\.com\/|ssh:\/\/(?:[^@/]+@)?github\.com(?::22)?\/|(?:[^@/]+@)?github\.com:)([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/i);
+        if (!match) continue;
+        await exec("open", [`https://github.com/${match[1]}`]);
+        return;
+      }
+    } catch {}
+  }
+
   openLocation() {
     const all = spaces();
     if (this.location && all.some(s => (s.tabs ?? []).some(t => t.name === this.location.name && !this.location.before.includes(t.id)))) return;
