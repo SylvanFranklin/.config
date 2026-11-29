@@ -1,5 +1,5 @@
 import { View, div, image } from "gpui-kit";
-import { agents, run, window } from "herdr";
+import { agents, nextCommand, run, window } from "herdr";
 
 // Lying down is the hub pose. Each other pose has a 10-frame clip that goes
 // from lying (frame 0) to that pose (frame 9). To change from one pose to
@@ -16,6 +16,11 @@ function neediestAgent() {
     .filter(a => urgency[a.status])
     .sort((a, b) => urgency[b.status] - urgency[a.status] || b.seq - a.seq)[0] ?? null;
 }
+// Show the agent that needs the person most, if there is one.
+function goToNeediest() {
+  const agent = neediestAgent();
+  if (agent) run("agent.focus", { terminal: agent.address });
+}
 // Sit when an agent finished unseen, crouch while agents work, else lie down.
 function wantedPose() {
   const all = agents();
@@ -29,6 +34,10 @@ export default class BorderCollie extends View {
     this.pose = "lie";      // the clip in use, or "lie" when fully down
     this.amount = 0;        // 0 = lying, 1 = fully in this.pose
     this.lastTick = Date.now();
+    // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
+    cx.spawn(async () => {
+      for (;;) if (await nextCommand() === "go") goToNeediest();
+    });
     // Redraw only while something moves: a transition or the lying loop.
     cx.timer.every(frameMs, (next) => {
       if (window()?.visible && this.moving) next.notify();
@@ -61,11 +70,8 @@ export default class BorderCollie extends View {
     const needy = neediestAgent();
     return div().id("border-collie").size_full().flex().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
-      .on_click(() => {
-        // Read again at click time: the agent list can change after render.
-        const agent = neediestAgent();
-        if (agent) run("agent.focus", { terminal: agent.address });
-      })
+      // Read again at click time: the agent list can change after render.
+      .on_click(() => goToNeediest())
       .child(image(path).w(175).h(175));
   }
 }

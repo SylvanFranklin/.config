@@ -35,6 +35,7 @@
     "cmd-shift-l": "layout.switch",
     "cmd-n": "spaces-agents.next",
     "cmd-p": "workflow.pdf",
+    "cmd-y": "border-collie.go",
     "cmd-shift-p": "app.palette",
     "cmd-d": "workflow.config",
     "cmd-shift-d": "pane.split:down",
