@@ -2,6 +2,7 @@
   "global": {
     "cmd-f": "workflow.location",
     "cmd-g": "workflow.github",
+    "cmd-shift-g": {"command": "tab.new", "args": {"name": "lazygit", "argv": ["lazygit"]}},
     "cmd-s": "workflow.stormyseas",
     "cmd-shift-s": "layout.toggle:sidebar",
     "cmd-e": "workflow.codex",
