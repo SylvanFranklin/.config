@@ -597,7 +597,7 @@ export default class Spaces extends View {
         h_flex()
           .gap(9)
           .items_center()
-          .child(div().flex_1().min_w(0).text_color(t.foreground).tooltip(path).child(path)),
+          .child(div().flex_1().min_w(0).text_color(t.foreground).when(on, el => el.font_bold()).tooltip(path).child(path)),
       );
   }
 
