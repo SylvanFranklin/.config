@@ -34,6 +34,14 @@ export default class Workflow extends View {
       else if (c === "vim") run("tab.new", { argv: ["nvim"], folder: focused()?.cwd || undefined });
       else if (c === "github") cx.spawn(async () => this.openGithub());
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
+      else if (c === "next-pane") {
+        const current = focused();
+        if (current?.pane) {
+          const tabPanes = panes().filter(p => p.tab === current.tab);
+          const index = tabPanes.findIndex(p => p.pane === current.pane);
+          if (index >= 0 && tabPanes.length > 1) run("pane.focus", { pane: tabPanes[(index + 1) % tabPanes.length].pane });
+        }
+      }
       else if (c === "close-pane") {
         const current = focused();
         if (current?.pane && current.tab) {
