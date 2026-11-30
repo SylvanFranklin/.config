@@ -68,6 +68,15 @@
     "ctrl-7": "space.select:7",
     "ctrl-8": "space.select:8",
     "ctrl-9": "space.select:9",
+    "cmd-ctrl-alt-shift-1": "agent.select:1",
+    "cmd-ctrl-alt-shift-2": "agent.select:2",
+    "cmd-ctrl-alt-shift-3": "agent.select:3",
+    "cmd-ctrl-alt-shift-4": "agent.select:4",
+    "cmd-ctrl-alt-shift-5": "agent.select:5",
+    "cmd-ctrl-alt-shift-6": "agent.select:6",
+    "cmd-ctrl-alt-shift-7": "agent.select:7",
+    "cmd-ctrl-alt-shift-8": "agent.select:8",
+    "cmd-ctrl-alt-shift-9": "agent.select:9",
     "cmd-l": "workflow.next-pane"
   },
   "terminal": {
