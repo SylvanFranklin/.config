@@ -54,7 +54,7 @@ export default class Tabs extends View {
       .on_mouse_down("left", stop).on_click(action).child(label);
     const item = (c, i) => {
       const program = panes().find(p => p.tab === c.id && p.program?.agent)?.program ?? panes().find(p => p.tab === c.id)?.program;
-      const name = /^(?:tb)?\d+$/.test(c.name) ? `${c.name.replace(/^tb/, "")}:${program?.name ?? "Terminal"}` : c.name;
+      const name = `${c.index}:${/^(?:tb)?\d+$/.test(c.name) ? program?.name ?? "Terminal" : c.name}`;
       return h_flex().id(`tab-${c.id}`).h(36).px(10).gap(7).rounded(7).items_center().flex_none().text_size(24)
         .bg(c.active ? t.raised : t.chrome).text_color(c.active ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover))
