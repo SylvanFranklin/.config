@@ -481,7 +481,9 @@ export default class Spaces extends View {
 
   agentRows(space, t, collapsed) {
     const color = status => status === "working" ? t.ansi3 : status === "done" ? t.ansi4 : "#ffffff";
-    const icon = (program, size) => !program?.icon || program.key?.toLowerCase() === "codex" || program.name?.toLowerCase() === "codex" ? null
+    const isCodex = program => program?.key?.toLowerCase() === "codex" || program?.name?.toLowerCase() === "codex";
+    const icon = (program, size) => isCodex(program) ? image("mods/spaces-agents/codex.svg").w(size).h(size).flex_none()
+      : !program?.icon ? null
       : program.tint ? svg(program.icon).size(size).flex_none().text_color(t.foreground) : image(program.icon).w(size).h(size).flex_none();
     const tree = (address, lines = []) => {
       const kids = this.agentTerminals.filter(k => k.parent === address && k.state === "live");
@@ -498,8 +500,8 @@ export default class Spaces extends View {
         .px(collapsed ? 8 : 8).when(!collapsed, el => el.pl(24)).gap(9)
         .when(a.focused, el => el.bg(t.raised)).hover(el => el.bg(t.hover)).cursor_pointer()
         .on_click(() => run("pane.focus", { pane: a.pane }))
-        .when(Boolean(pic), el => el.child(pic))
         .child(div().flex_1().min_w(0).truncate().text_color(color(a.status)).when(a.focused, el => el.font_bold()).child(collapsed ? String(index) : `${index}:${name}`))
+        .when(Boolean(pic), el => el.child(pic))
         .when(subs.length > 0, el => el.child(div().id(`fold-${a.address}`).px(3).text_color(t.dim)
           .on_click((_e, cx) => { cx.stop_propagation(); this.agentFolded.has(a.address) ? this.agentFolded.delete(a.address) : this.agentFolded.add(a.address); cx.notify(); })
           .child(svg(`mods/workspace-chrome/chevron-${this.agentFolded.has(a.address) ? "right" : "down"}.svg`).size(11))));
@@ -513,8 +515,8 @@ export default class Spaces extends View {
           .children(lines.map(line => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
             .when(Boolean(line), el => el.border_l(1.5).border_color(t.input))
             .when(line === "└" || line === "├", el => el.border_b(1.5).rounded_bl(6))))
-          .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
-          .child(div().flex_1().truncate().text_color(color(status === "error" ? "blocked" : status === "done" ? "idle" : status)).child(k.name || k.template || k.program?.name || k.address));
+          .child(div().flex_1().min_w(0).truncate().text_color(color(status === "error" ? "blocked" : status === "done" ? "idle" : status)).child(k.name || k.template || k.program?.name || k.address))
+          .when(Boolean(pic), el => el.child(div().ml(8).flex_none().child(pic)));
       })];
     });
   }
