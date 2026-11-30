@@ -57,7 +57,7 @@
     "shift-f2": "space.rename",
     "cmd-/": "app.help",
     "cmd-shift-/": "app.help",
-    "cmd-b": "layout.toggle:sidebar",
+    "cmd-b": "workflow.claude",
     "cmd-0": "app.zoom_reset",
     "ctrl-1": "space.select:1",
     "ctrl-2": "space.select:2",
