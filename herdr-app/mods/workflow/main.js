@@ -63,7 +63,7 @@ export default class Workflow extends View {
     if (!space) return;
     const token = `${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
     const path = `/tmp/herdr-space-picker-${token}`;
-    const name = "Choose space";
+    const name = "search";
     const before = (space.tabs ?? []).map(t => t.id);
     this.location = { path, name, before, space: space.id };
     run("tab.new", { space: space.id, folder: home(), name,
