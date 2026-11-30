@@ -3,7 +3,11 @@
 set -uo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$script_dir/skim-themes.sh"
-selected="$( { printf '%s\n' ".config/"; "$script_dir/tmux-session-dispensary.sh" --list; } | sk "${SKIM_THEME_SESSION[@]}")" || selected=""
+if [[ $# -ge 2 ]]; then
+    selected="$(sk "${SKIM_THEME_SESSION[@]}" < "$2")" || selected=""
+else
+    selected="$( { printf '%s\n' ".config/"; "$script_dir/tmux-session-dispensary.sh" --list; } | sk "${SKIM_THEME_SESSION[@]}")" || selected=""
+fi
 printf '%s' "$selected" > "$1.tmp"
 mv "$1.tmp" "$1"
 # Tell the workflow as soon as the result is ready. Keep the terminal alive
