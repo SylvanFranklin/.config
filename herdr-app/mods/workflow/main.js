@@ -1,5 +1,26 @@
 import { View, div } from "gpui-kit";
 import { nextCommand, run, home, focused, panes, exec, spaces, readTextFile, writeTextFile, notify } from "herdr";
+const closedTabs = [];
+
+function rememberTab(tabId, pane) {
+  const space = spaces().find(s => (s.tabs ?? []).some(t => t.id === tabId));
+  const tab = space?.tabs.find(t => t.id === tabId);
+  if (!space || !tab) return;
+  const program = pane?.program;
+  const argv = program && !program.shell && program.key !== "agent"
+    ? [program.key === "program" ? program.name : program.key]
+    : undefined;
+  closedTabs.push({ space: space.id, index: tab.index, name: tab.named ? tab.name : undefined, folder: pane?.cwd || undefined, argv });
+  if (closedTabs.length > 20) closedTabs.shift();
+}
+
+function reopenTab() {
+  const entry = closedTabs.pop();
+  if (!entry) return;
+  const spaceExists = spaces().some(s => s.id === entry.space);
+  run("tab.new", { name: entry.name, space: spaceExists ? entry.space : undefined, folder: entry.folder, argv: entry.argv });
+  if (spaceExists) run("tab.move", { index: entry.index });
+}
 import { goFolder } from "./locations.js";
 export default class Workflow extends View {
   init(_props, cx) {
@@ -17,11 +38,15 @@ export default class Workflow extends View {
         if (current?.pane && current.tab) {
           const tabPanes = panes().filter(p => p.tab === current.tab);
           if (tabPanes.some(p => p.pane === current.pane)) {
-            if (tabPanes.length === 1) run("tab.close", { id: current.tab });
+            if (tabPanes.length === 1) {
+              rememberTab(current.tab, tabPanes[0]);
+              run("tab.close", { id: current.tab });
+            }
             else run("pane.close", { pane: current.pane });
           }
         }
       }
+      else if (c === "reopen-tab") reopenTab();
       else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"] });
       else if (c === "codex-split") run("pane.split", { direction: "right", argv: ["codex", "--no-alt-screen"] });
       else if (c === "claude") run("tab.new", { argv: ["claude"] });
