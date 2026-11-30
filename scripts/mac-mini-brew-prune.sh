@@ -3,7 +3,7 @@
 # Audit date: 2026-11-30. Run from this Mac:
 #   ssh sylvan@Sylvans-mac-mini.local 'bash -s' < ~/.config/scripts/mac-mini-brew-prune.sh
 #
-# Keep: node, typst, webp, python@3.12 (ComfyUI venv), tailscale CLI (StormySeas
+# Keep: node, typst, webp, tailscale CLI (StormySeas
 # studio install.sh needs it on PATH), cloudflared, colima, docker*, navidrome.
 set -euo pipefail
 export PATH=/opt/homebrew/bin:$PATH HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1
@@ -15,10 +15,10 @@ df -h /System/Volumes/Data | tail -1
 brew services stop tailscale || true
 
 # No user and no dependent formula. Nothing on the server calls these.
-#   go, pyenv (no versions), pipx (no apps), python@3.14 (no venv),
+#   go, pyenv (no versions), pipx (no apps), python@3.14 and python@3.12 (no venv; ComfyUI removed),
 #   helm/stern/kubernetes-cli (the k3s "default" Colima profile is stopped),
 #   libnghttp3/libngtcp2 (libraries marked as "on request" by mistake).
-brew uninstall go pyenv pipx python@3.14 helm stern kubernetes-cli libnghttp3 libngtcp2 || true
+brew uninstall go pyenv pipx python@3.14 python@3.12 helm stern kubernetes-cli libnghttp3 libngtcp2 || true
 brew autoremove
 
 # Taps with no installed package.
