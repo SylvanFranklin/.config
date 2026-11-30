@@ -66,7 +66,8 @@
     "ctrl-6": "space.select:6",
     "ctrl-7": "space.select:7",
     "ctrl-8": "space.select:8",
-    "ctrl-9": "space.select:9"
+    "ctrl-9": "space.select:9",
+    "cmd-l": "workflow.next-pane"
   },
   "terminal": {
     "cmd-c": "terminal.copy",
