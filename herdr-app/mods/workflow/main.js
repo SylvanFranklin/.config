@@ -31,6 +31,7 @@ export default class Workflow extends View {
       else if (c === "location") cx.spawn(async () => this.openLocation());
       else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"] });
+      else if (c === "vim") run("tab.new", { argv: ["nvim"], folder: focused()?.cwd || undefined });
       else if (c === "github") cx.spawn(async () => this.openGithub());
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
       else if (c === "close-pane") {
