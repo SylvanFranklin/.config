@@ -25,7 +25,7 @@
     "cmd-8": "tab.select:8",
     "cmd-9": "tab.select:9",
     "cmd-q": "app.quit",
-    "cmd-h": "app.hide",
+    "cmd-h": "workflow.settle",
     "cmd-alt-h": "app.hide_others",
     "ctrl-tab": "tab.next",
     "ctrl-shift-tab": "tab.prev",

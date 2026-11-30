@@ -653,6 +653,25 @@ export default class Spaces extends View {
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
         .on_mouse_up("left", (_e, cx) => { this.pressed = null; cx.notify(); })
-        .children(list));
+        .children(list)
+        .children(collapsed ? [] : this.sessionRows(t)));
+  }
+
+  // Tabs put away with Command H (tab.settle): still running, hidden from the tab bar.
+  sessionRows(t) {
+    const settled = spaces().flatMap(s => (s.tabs ?? []).filter(tab => tab.settled && !tab.active).map(tab => ({ s, tab })));
+    if (!settled.length) return [];
+    const head = h_flex().h(31).mt(8).px(8).items_center().text_size(11.5).text_color(t.dim).flex_none().child("Sessions");
+    return [head, ...settled.map(({ s, tab }) => {
+      const pane = panes().find(p => p.tab === tab.id);
+      const name = tab.named ? tab.name : pane?.program?.name ?? "Terminal";
+      return h_flex().id(`session-${tab.id}`).h(30).flex_none().px(8).gap(9).items_center().rounded(8)
+        .cursor_pointer().hover(el => el.bg(t.hover))
+        .on_click(() => { run("tab.unsettle", { id: tab.id }); run("space.select", { id: s.id }); run("tab.select", { id: tab.id }); })
+        .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(name))
+        .child(div().flex_none().max_w(110).truncate().text_size(11.5).text_color(t.dim).child(s.name))
+        .when(tab.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
+        .when(tab.status === "blocked" || tab.status === "done", el => el.child(div().size(6).rounded(3).flex_none().bg(t[tab.status])));
+    })];
   }
 }

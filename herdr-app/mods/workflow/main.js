@@ -56,6 +56,7 @@ export default class Workflow extends View {
         }
       }
       else if (c === "reopen-tab") reopenTab();
+      else if (c === "settle") { const tab = focused()?.tab; if (tab) run("tab.settle", { id: tab }); }
       else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"] });
       else if (c === "codex-split") run("pane.split", { direction: "right", argv: ["codex", "--no-alt-screen"] });
       else if (c === "claude") run("tab.new", { argv: ["claude"] });
