@@ -112,9 +112,18 @@ rex.action{
 -- Hide the toolbar, make the interface compact, and apply Herdr's settings.json.
 rex.action{
   name  = "minimal_interface",
-  title = "Minimal Interface (Herdr Style)",
+  title = "Minimal Interface (tmux Style)",
   run   = function(ctx, args)
-    rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "hidden" })
+    -- A tmux-style tab bar: one row above the panes, text tabs, no icons.
+    rex.client.queue("client.setting.interface.toolbar.layout", { value = "above" })
+    rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "always_show" })
+    rex.client.queue("client.setting.interface.tab_behavior.fill", { value = false })
+    rex.client.queue("client.setting.interface.tabs.count", { value = 0 })
+    rex.client.queue("client.setting.interface.tabs.color", { value = "never" })
+    rex.client.queue("client.setting.interface.tabs.shell_icon_theme", { value = "theme" })
+    rex.client.queue("client.setting.interface.window.window_width", { value = true })
+    rex.client.queue("client.setting.interface.appearance.glass", { value = false })
+    rex.client.queue("client.setting.interface.animation.style", { value = "off" })
     rex.client.queue("client.setting.interface.panes.density", { value = "compact" })
     rex.client.queue("client.setting.interface.panes.headers", { value = "hidden" })
     rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = false })
