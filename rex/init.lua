@@ -142,6 +142,7 @@ rex.action{
     rex.client.queue("client.setting.interface.pane_padding.vertical", { value = 0 })
     rex.client.queue("client.setting.interface.active_panes.active_border", { value = false })
     rex.client.queue("client.setting.interface.active_panes.fade", { value = "off" })
+    rex.client.queue("client.setting.interface.active_panes.inactive_window", { value = false })
   end,
 }
 
