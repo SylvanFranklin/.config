@@ -137,6 +137,8 @@ export default class TerminalsBar extends View {
       .size_full()
       .gap(8)
       .items_center()
+      // macOS: the window buttons sit here (the layout's traffic_lights).
+      .when(w.platform === "macos" && w.titlebar === "none" && !w.fullscreen, (el) => el.pl(72))
       .child(
         own(h_flex())
           .id("tm-space")
