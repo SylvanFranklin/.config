@@ -112,7 +112,7 @@ rex.action{
 -- Hide the toolbar, make the interface compact, and apply Herdr's settings.json.
 rex.action{
   name  = "minimal_interface",
-  title = "Minimal Interface",
+  title = "Minimal Interface (Herdr Style)",
   run   = function(ctx, args)
     rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "hidden" })
     rex.client.queue("client.setting.interface.panes.density", { value = "compact" })
@@ -120,6 +120,56 @@ rex.action{
     rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = false })
     rex.client.queue("client.setting.terminal.colors.contrast", { value = false })
     rex.client.queue("client.setting.notifications.activity.sounds", { value = true })
+    -- Herdr's minimal layout: ghostty-black theme, Menlo 25, no padding, black chrome.
+    rex.client.queue("client.setting.interface.appearance.scheme", { value = "dark" })
+    rex.client.queue("client.theme.import", { path = HOME .. "/.config/rex/themes/Herdr Black" })
+    rex.client.queue("client.setting.interface.appearance.style", { value = "classic" })
+    rex.client.queue("client.setting.interface.appearance.tint", { value = true })
+    rex.client.queue("client.setting.terminal.typography.font", { value = "Menlo" })
+    rex.client.queue("client.setting.terminal.typography.style", { value = "Regular" })
+    rex.client.queue("client.setting.terminal.typography.size", { value = 25 })
+    rex.client.queue("client.setting.terminal.typography.line_height", { reset = true })
+    rex.client.queue("client.setting.interface.pane_padding.horizontal", { value = 0 })
+    rex.client.queue("client.setting.interface.pane_padding.vertical", { value = 0 })
+    rex.client.queue("client.setting.interface.active_panes.active_border", { value = false })
+    rex.client.queue("client.setting.interface.active_panes.fade", { value = "off" })
+  end,
+}
+
+-- The Herdr border collie: a floating pane in the bottom-right corner of the tab.
+local COLLIE = HOME .. "/.config/rex/border-collie"
+local collie_agents = dofile(COLLIE .. "/agents.lua")
+local REX_BIN = HOME .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
+rex.action{
+  name  = "border_collie",
+  title = "Show Border Collie",
+  run   = function(ctx, args)
+    local _, err = rex.session.new_layer{
+      bounds = { 0.84, 0.70, 0.15, 0.28 },
+      focus  = false,
+      layout = rex.layout.block{
+        flavor = SHELL,
+        label  = "border collie",
+        options = { shell = "none", command = { REX_BIN, "do", "--all", COLLIE .. "/collie.lua" } },
+      },
+    }
+    if err ~= nil then error(err, 0) end
+  end,
+}
+
+-- Pat the collie and show the agent that needs you most (Herdr's border-collie.go).
+rex.action{
+  name  = "border_collie_go",
+  title = "Pat Border Collie",
+  run   = function(ctx, args)
+    local f = io.open(collie_agents.PAT_FILE, "w")
+    if f then f:close() end
+    local a = collie_agents.neediest(collie_agents.scan())
+    if a then
+      rex.session.focus_block{ session_id = a.session_id, block_id = a.block_id }
+      rex.client.queue("session.select", { session_id = a.session_id, window_id = a.window_id })
+    end
   end,
 }
 
@@ -140,6 +190,7 @@ rex.bind("f2", "client.tab.rename")
 rex.bind("shift+f2", "session.rename")
 rex.bind("cmd+b", "open_program_tab", { argv = { "claude" } })
 rex.bind("cmd+l", "pane.focus_next")
+rex.bind("cmd+y", "border_collie_go")
 for i = 1, 9 do
   rex.bind("ctrl+" .. i, "go_session", { index = i })
 end
