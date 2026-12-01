@@ -1,0 +1,147 @@
+-- Rex config migrated from tmux (~/.config/tmux/tmux.conf, prefix ctrl+space) and Ghostty.
+
+-- Prefix pass-through: send ctrl+space to the program when you push it twice.
+rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
+
+-- tmux
+rex.bind("ctrl+space>r", "client.config.reload")
+rex.bind("ctrl+space>x", "client.tab.close")
+rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" })
+rex.bind("ctrl+space>shift+g", "client.tab.new")
+rex.bind("ctrl+space>y", "client.tab.new")
+rex.bind("ctrl+space>e", "client.tab.new")
+
+-- Herdr (~/.config/herdr-app/keys.json and settings.json)
+
+local HOME = os.getenv("HOME")
+local SHELL = "com.superlogical.terminal.shell"
+local TERMINAL = "com.superlogical.terminal"
+
+-- Return the working directory of the focused pane, or nil.
+local function focused_cwd(ctx)
+  if not ctx.block_id then return nil end
+  local r = rex.block.call(TERMINAL, "pwd", { block_id = ctx.block_id })
+  if r and r.pwd and r.pwd ~= "" then return r.pwd end
+  local p = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
+  return p and ((p.foreground and p.foreground.cwd) or (p.child and p.child.cwd)) or nil
+end
+
+local function terminal(command, cwd)
+  return rex.layout.block{ flavor = SHELL, options = { command = command, cwd = cwd } }
+end
+
+-- Open a new tab that runs a program, as Herdr's tab.new with argv did.
+rex.action{
+  name  = "open_program_tab",
+  title = "Open Program in New Tab",
+  args  = { argv = "array", label = "string?", here = "boolean?" },
+  run   = function(ctx, args)
+    local cwd = args.here and focused_cwd(ctx) or nil
+    local w, err = rex.session.new_window{ layout = terminal(args.argv, cwd), window_label = args.label }
+    if err ~= nil then error(err, 0) end
+  end,
+}
+
+-- Split the focused pane to the right and run a program in the new pane.
+rex.action{
+  name  = "split_program_right",
+  title = "Open Program in Split to the Right",
+  args  = { argv = "array" },
+  run   = function(ctx, args)
+    local _, err = rex.session.new_split{
+      anchor_id = ctx.block_id, direction = "horizontal", side = "after", focus = true,
+      layout = terminal(args.argv, focused_cwd(ctx)),
+    }
+    if err ~= nil then error(err, 0) end
+  end,
+}
+
+-- Go to the session for a folder, or make one there (Herdr's goFolder spaces).
+rex.action{
+  name  = "go_folder",
+  title = "Go to Folder Session",
+  args  = { path = "string" },
+  run   = function(ctx, args)
+    local path = args.path:gsub("^~", HOME):gsub("/+$", "")
+    local label = path:match("([^/]+)$") or path
+    local list, err = rex.call("session.list", {})
+    if err ~= nil then error(err, 0) end
+    for _, s in ipairs(list.sessions or {}) do
+      if s.label == label then
+        rex.client.queue("session.select", { session_id = s.session_id })
+        return
+      end
+    end
+    local made, err2 = rex.call("session.create", {
+      label = label,
+      initial_windows = { { layout = terminal(nil, path) } },
+    })
+    if err2 ~= nil then error(err2, 0) end
+    rex.client.queue("session.select", { session_id = made.session_id })
+  end,
+}
+
+-- Go to the session at a position in the session list (Herdr's space.select).
+rex.action{
+  name  = "go_session",
+  title = "Go to Session by Number",
+  args  = { index = "integer" },
+  run   = function(ctx, args)
+    local list, err = rex.call("session.list", {})
+    if err ~= nil then error(err, 0) end
+    local s = (list.sessions or {})[args.index]
+    if s then rex.client.queue("session.select", { session_id = s.session_id }) end
+  end,
+}
+
+-- Open the GitHub page of the focused pane's repository.
+rex.action{
+  name  = "open_github",
+  title = "Open Repository on GitHub",
+  run   = function(ctx, args)
+    local cwd = focused_cwd(ctx) or HOME
+    local r, err = rex.exec({ "git", "remote", "-v" }, { cwd = cwd, timeout = 10 })
+    if r == nil then error(err, 0) end
+    local repo = r.stdout:match("github%.com[:/]([%w%._%-]+/[%w%._%-]+)")
+    if not repo then error("No GitHub remote in " .. cwd, 0) end
+    repo = repo:gsub("%.git$", "")
+    rex.client.queue("client.url.open", { url = "https://github.com/" .. repo })
+  end,
+}
+
+-- Hide the toolbar, make the interface compact, and apply Herdr's settings.json.
+rex.action{
+  name  = "minimal_interface",
+  title = "Minimal Interface",
+  run   = function(ctx, args)
+    rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "hidden" })
+    rex.client.queue("client.setting.interface.panes.density", { value = "compact" })
+    rex.client.queue("client.setting.interface.panes.headers", { value = "hidden" })
+    rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = false })
+    rex.client.queue("client.setting.terminal.colors.contrast", { value = false })
+    rex.client.queue("client.setting.notifications.activity.sounds", { value = true })
+  end,
+}
+
+rex.bind("cmd+g", "open_github")
+rex.bind("shift+cmd+g", "open_program_tab", { argv = { "lazygit" }, label = "lazygit" })
+rex.bind("cmd+s", "go_folder", { path = "~/Documents/projects/StormySeas" })
+rex.bind("shift+cmd+s", "client.sidebar.toggle")
+rex.bind("cmd+e", "open_program_tab", { argv = { "codex", "--no-alt-screen" } })
+rex.bind("shift+cmd+e", "split_program_right", { argv = { "codex", "--no-alt-screen" } })
+rex.bind("shift+cmd+v", "open_program_tab", { argv = { "nvim" }, here = true })
+rex.bind("alt+cmd+]", "session.next")
+rex.bind("alt+cmd+[", "session.previous")
+rex.bind("cmd+p", "open_program_tab", { argv = { "bash", HOME .. "/.config/scripts/open-pdf.sh" }, label = "pdf" })
+rex.bind("shift+cmd+y", "open_program_tab", { argv = { "yazi" }, label = "yazi", here = true })
+rex.bind("cmd+d", "go_folder", { path = "~/.config" })
+rex.bind("shift+cmd+w", "pane.close")
+rex.bind("f2", "client.tab.rename")
+rex.bind("shift+f2", "session.rename")
+rex.bind("cmd+b", "open_program_tab", { argv = { "claude" } })
+rex.bind("cmd+l", "pane.focus_next")
+for i = 1, 9 do
+  rex.bind("ctrl+" .. i, "go_session", { index = i })
+end
+rex.bind("cmd+c", "pane.copy")
+rex.bind("cmd+v", "pane.paste")
