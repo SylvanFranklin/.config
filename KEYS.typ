@@ -29,11 +29,6 @@
   #if file != none { text(fill: dim, size: 6.5pt)[→ #file] }
 ]
 
-#text(fill: aqua, weight: "bold", size: 14pt)[global keys]
-#h(1fr)
-#text(fill: dim)[⌥ option · ⌘ cmd · ⌃ ctrl · ⇧ shift · hyper = ⌘⌃⌥⇧ (right ⌘)]
-#v(0.6em)
-
 #show: columns.with(3, gutter: 1cm)
 
 #section("karabiner", (
