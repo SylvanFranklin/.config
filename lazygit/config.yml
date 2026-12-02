@@ -1,0 +1,3 @@
+gui:
+  # Lazygit 0.66 draws the graph with new branch glyphs that the font does not have.
+  commitGraphStyle: classic
