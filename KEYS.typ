@@ -1,0 +1,114 @@
+// Global keys cheatsheet. Colors and font match ghostty/config.
+// Build: typst compile KEYS.typ
+
+#let bg = black
+#let fg = rgb("#d3c6aa")
+#let dim = rgb("#859289")
+#let line = rgb("#343f44")
+#let green = rgb("#a7c080")
+#let yellow = rgb("#dbbc7f")
+#let blue = rgb("#7fbbb3")
+#let aqua = rgb("#83c092")
+
+#set page(paper: "a4", flipped: true, fill: bg, margin: 1.2cm)
+#set text(font: "Menlo", size: 7.5pt, fill: fg)
+#set par(leading: 0.5em)
+
+#let key(k) = pad(right: 1.2em, text(fill: yellow, k))
+
+// One section: a title, an optional note, and rows of (key, action).
+#let section(title, rows, note: none, file: none) = block(breakable: false, below: 1.4em)[
+  #text(fill: green, weight: "bold", size: 9pt)[\# #title]
+  #if note != none { v(-0.3em); text(fill: dim, note) }
+  #table(
+    columns: (auto, 1fr),
+    stroke: (x, y) => (bottom: 0.4pt + line),
+    inset: (x: 0pt, y: 0.45em),
+    ..rows.map(((k, a)) => (key(k), a)).flatten(),
+  )
+  #if file != none { text(fill: dim, size: 6.5pt)[→ #file] }
+]
+
+#text(fill: aqua, weight: "bold", size: 14pt)[global keys]
+#h(1fr)
+#text(fill: dim)[⌥ option · ⌘ cmd · ⌃ ctrl · ⇧ shift · hyper = ⌘⌃⌥⇧ (right ⌘)]
+#v(0.6em)
+
+#show: columns.with(3, gutter: 1cm)
+
+#section("karabiner", (
+  ("caps (tap)", "escape"),
+  ("caps (hold)", "control"),
+  ("⌃ [", "escape"),
+  ("right ⌥", "F5"),
+  ("right ⌘", "hyper"),
+  ("letters", "colemak mod-dh layout"),
+), file: "karabiner/karabiner.json")
+
+#section("aerospace · apps", (
+  ("⌥ A", "herdr → GHOSTTY"),
+  ("⌥ W", "helium → HELIUM"),
+  ("⌥ E", "finder → FINDER"),
+  ("⌥ G", "messages → MSG"),
+  ("⌥ M", "mail → MAIL"),
+  ("⌥ N", "anki → ANKI"),
+  ("⌥ R", "sioyek → SIOYEK"),
+  ("⌥ O", "obs → DAVINCI"),
+  ("⌥ S", "music → MUSIC"),
+  ("⌥ Y", "raycast ai chat → RAYCASTAI"),
+  ("hyper F", "figma → FIGMA"),
+  ("hyper V", "davinci resolve → DAVINCI"),
+), note: "open or focus the app on its home workspace")
+
+#section("aerospace · workspaces", (
+  ("⌥ 1…0", "go to workspace"),
+  ("⌥ ⇧ 1…0", "move window to workspace"),
+  ("⌥ K", "go to ANKI"),
+  ("⌥ tab", "go to last workspace"),
+  ("⌥ ⇧ C", "move window → AGENTHARNESS"),
+  ("⌥ ⇧ S", "move window → MUSIC"),
+  ("⌥ ⇧ Y", "move window → RAYCASTAI"),
+), note: "1 GHOSTTY 2 HELIUM 3 FINDER 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 SIOYEK 0 DAVINCI")
+
+#section("aerospace · windows", (
+  ("⌥ J / ⌥ ↑", "focus down / up"),
+  ("⌥ ⇧ HJKL", "move window"),
+  ("⌥ ⌃ HJKL", "join with window"),
+  ("⌥ ⌘ H / L", "narrower / wider"),
+  ("⌥ ⌘ J / K", "taller / shorter"),
+  ("⌥ /", "tiles, change orientation"),
+  ("⌥ ,", "tiles, horizontal"),
+  ("⌥ space", "floating ↔ tiling"),
+  ("⌥ `", "flatten workspace tree"),
+  ("⌥ =", "balance sizes"),
+))
+
+#section("aerospace · monitors", (
+  ("⌥ ← / →", "focus monitor left / right"),
+  ("⌥ ⇧ ← / →", "move window to monitor"),
+  ("⌥ ⇧ M", "move workspace to next monitor"),
+))
+
+#section("aerospace · service (⌥ ;)", (
+  ("esc", "reload config"),
+  ("R", "flatten workspace tree"),
+  ("B", "balance sizes"),
+  ("F", "floating ↔ tiling"),
+  ("backspace", "close all other windows"),
+  ("H / L", "focus monitor left / right"),
+  ("⇧ H / ⇧ L", "move window to monitor"),
+  ("M", "move workspace to next monitor"),
+), note: "each key goes back to main mode", file: "aerospace/aerospace.toml")
+
+#section("hammerspoon", (
+  ("⌥ V", "type clipboard as keystrokes"),
+), note: "⌥ D define popup is not loaded", file: "~/.hammerspoon/init.lua")
+
+#section("raycast", (
+  ("⌘ space", "open raycast"),
+), note: "command keys are in raycast settings → extensions")
+
+#section("macos", (
+  ("⌘ ;", "next input source"),
+  ("⌃ ← / →", "space left / right"),
+), note: "spotlight (⌘ space) is off")
