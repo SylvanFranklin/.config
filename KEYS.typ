@@ -53,6 +53,7 @@
   ("⌥ Y", "raycast ai chat → RAYCASTAI"),
   ("hyper F", "figma → FIGMA"),
   ("hyper V", "davinci resolve → DAVINCI"),
+  ("hyper X", "excel → X"),
 ), note: "open or focus the app on its home workspace")
 
 #section("aerospace · workspaces", (
@@ -116,7 +117,7 @@
   ("⇧ ⌘ B", "helium bookmarks"),
   ("⇧ ⌘ F", "helium tabs"),
   ("hyper P", "open in sioyek"),
-  ("hyper X", "excel"),
+  ("hyper X", "excel (aerospace takes it)"),
   ("⌥ T", "chatgpt"),
   ("⌥ Z", "uvm brightspace"),
   ("hyper B", "uvm brightspace"),

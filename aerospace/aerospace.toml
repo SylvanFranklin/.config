@@ -13,7 +13,7 @@ default-root-container-orientation = 'auto'
 persistent-workspaces = [
     'GHOSTTY', 'HELIUM', 'FINDER', 'VESKTOP', 'MSG',
     'FIGMA', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
-    'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN',
+    'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X',
 ]
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
@@ -101,6 +101,7 @@ alt-a = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh 
 alt-w = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh HELIUM net.imput.helium"'
 alt-g = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MSG com.apple.MobileSMS"'
 cmd-alt-ctrl-shift-f = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FIGMA com.figma.Desktop"'
+cmd-alt-ctrl-shift-x = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair X com.microsoft.Excel"'
 cmd-alt-ctrl-shift-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.blackmagic-design.DaVinciResolveLite"'
 alt-o = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.obsproject.obs-studio"'
 alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FINDER com.apple.finder"'
@@ -151,6 +152,10 @@ run = 'move-node-to-workspace DAVINCI'
 [[on-window-detected]]
 if.app-id = 'com.blackmagic-design.DaVinciResolveLite'
 run = 'move-node-to-workspace DAVINCI'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.Excel'
+run = 'move-node-to-workspace X'
 
 [[on-window-detected]]
 if.app-id = 'com.apple.mail'
