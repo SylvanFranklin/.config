@@ -106,7 +106,29 @@
 
 #section("raycast", (
   ("⌘ space", "open raycast"),
-), note: "command keys are in raycast settings → extensions")
+  ("⌥ I", "ai chat"),
+  ("⌥ return", "ai on selected text"),
+  ("⌥ D", "define word"),
+  ("⌥ ⌥", "synonym search (both ⌥)"),
+  ("⌥ C", "screenshot to clipboard"),
+  ("⌥ P", "pick color"),
+  ("⌥ ⇧ P", "spotify play / pause"),
+  ("⌥ ⇧ I", "search menu items"),
+  ("⌥ ⇧ S", "sleep (aerospace takes it)"),
+  ("⌃ ⌘ space", "emoji picker"),
+  ("⇧ ⌘ H", "clipboard history"),
+  ("⇧ ⌘ K", "keepassxc search"),
+  ("⇧ ⌘ B", "helium bookmarks"),
+  ("⇧ ⌘ F", "helium tabs"),
+  ("hyper P", "open in sioyek"),
+  ("hyper X", "excel"),
+  ("⌥ T", "chatgpt"),
+  ("⌥ Z", "uvm brightspace"),
+  ("hyper B", "uvm brightspace"),
+  ("hyper D", "~/Downloads"),
+  ("hyper M", "~/Movies"),
+  ("hyper S", "StormySeas project"),
+), note: "from the 2026-12-02 .rayconfig export")
 
 #section("macos", (
   ("⌘ ;", "next input source"),
