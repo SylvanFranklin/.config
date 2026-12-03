@@ -497,7 +497,10 @@ export default class Spaces extends View {
       const session = label && !/^\d+$/.test(label) ? label : a.title;
       const name = session && !/^(?:[~\/]|[A-Za-z]:\\)/.test(session) && !/^\d+$/.test(session) ? session : a.program?.name || "Agent";
       const row = h_flex().id(`ag-${a.address}`).h(30).flex_none().items_center().rounded(8)
-        .px(collapsed ? 8 : 8).when(!collapsed, el => el.pl(24)).gap(9)
+        .px(collapsed ? 8 : 8).when(!collapsed, el => el.pl(24)).gap(9).relative()
+        // Working agents get the tab bar's spinner in the gap before their number.
+        .when(!collapsed && a.status === "working", el => el.child(div().absolute().left(7).top(9)
+          .child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900))))
         .when(a.focused, el => el.bg(t.raised)).hover(el => el.bg(t.hover)).cursor_pointer()
         .on_click(() => run("pane.focus", { pane: a.pane }))
         .child(div().flex_1().min_w(0).truncate().text_color(color(a.status)).when(a.focused, el => el.font_bold()).child(collapsed ? String(index) : `${index}:${name}`))
