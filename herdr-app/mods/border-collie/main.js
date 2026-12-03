@@ -15,6 +15,9 @@ const urgency = { blocked: 2, done: 1 };
 const patHoldMs = 420;
 const patMs = 520;
 const patFrameMs = 50;
+// Shift-click swaps the coat. Black is the original art; brown/ holds the same
+// frames recolored. The choice is kept in localStorage.
+const coats = { black: "mods/border-collie", brown: "mods/border-collie/brown" };
 function patFrame(t) {
   if (t < patFrameMs) return 1;
   if (t < 2 * patFrameMs) return 2;
@@ -48,6 +51,7 @@ export default class BorderCollie extends View {
     this.pose = "lie";      // the clip in use, or "lie" when fully down
     this.amount = 0;        // 0 = lying, 1 = fully in this.pose
     this.lastTick = Date.now();
+    this.coat = localStorage.getItem("coat") === "brown" ? "brown" : "black";
     // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
     cx.spawn(async (cx) => {
       for (;;) if (await nextCommand() === "go") this.press(cx);
@@ -82,32 +86,38 @@ export default class BorderCollie extends View {
     // Lying loops; other poses move until they reach their goal and hold.
     this.moving = this.pose === "lie" || this.amount !== (this.pose === wanted ? 1 : 0);
   }
+  toggleCoat(cx) {
+    this.coat = this.coat === "brown" ? "black" : "brown";
+    localStorage.setItem("coat", this.coat);
+    cx.notify();
+  }
   render() {
     const now = Date.now();
+    const base = coats[this.coat];
     this.step(now);
     let path;
     const pat = this.patAt ? patFrame(now - this.patAt) : null;
     // Pat only from a still pose; in mid-transition a click only focuses the agent.
     const still = this.amount <= 0 ? "lie" : this.amount >= 1 ? this.pose : null;
     if (pat !== null && still) {
-      path = `mods/border-collie/pat-${still}/${String(pat).padStart(3, "0")}.png`;
+      path = `${base}/pat-${still}/${String(pat).padStart(3, "0")}.png`;
     } else if (this.pose === "lie" || this.amount <= 0) {
       const frame = Math.floor(now / frameMs) % 20;
-      path = `mods/border-collie/alert-rest/${String(frame).padStart(3, "0")}.png`;
+      path = `${base}/alert-rest/${String(frame).padStart(3, "0")}.png`;
     } else {
       const frame = Math.min(9, Math.floor(this.amount * 10));
-      path = `mods/border-collie/${clips[this.pose]}/${String(frame).padStart(3, "0")}.png`;
+      path = `${base}/${clips[this.pose]}/${String(frame).padStart(3, "0")}.png`;
     }
     const needy = neediestAgent();
     return div().id("border-collie").size_full().flex().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
       // The agent is read again at click time: the list can change after render.
-      .on_click((_event, cx) => this.press(cx))
+      .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
       .child(div().relative().w(175).h(175)
         .child(image(path).absolute().left(0).top(0).w(175).h(175))
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
         .when(still !== null, el => el.children([1, 2, 3].map(n =>
-          image(`mods/border-collie/pat-${still}/00${n}.png`)
+          image(`${base}/pat-${still}/00${n}.png`)
             .absolute().left(0).top(0).w(175).h(175).opacity(0)))));
   }
 }
