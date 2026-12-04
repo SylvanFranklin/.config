@@ -1,0 +1,69 @@
+# Raymarch configuration. Any key left out falls back to the default shown here.
+
+# Global shortcut that shows/hides the launcher.
+hotkey = "cmd+space"
+
+[search]
+# Directories scanned for .app bundles. "~" expands to your home directory.
+paths = [
+  "/Applications",
+  "/System/Applications",
+  "/System/Applications/Utilities",
+  "~/Applications",
+]
+# How many directory levels below each path to descend.
+max_depth = 2
+# true = list every app as soon as the launcher opens; false = only after typing.
+expanded = true
+
+# Colors are #RRGGBB or #RRGGBBAA.
+[appearance]
+# Size and place match Raycast's default window: 750x474, centered,
+# its top edge top_offset points below the top of the screen.
+width = 750
+height = 474
+top_offset = 137
+row_height = 34
+padding = 8
+font = "Menlo"       # empty = system font
+font_size = 16
+background = "#000000"
+foreground = "#d3c6aa"
+dimmed = "#859289"
+accent = "#1F98F6"   # UI accents, currently the command symbols
+selection = "#4d4c43"
+border = "#343f44"
+border_width = 1
+corner_radius = 12
+show_icons = true
+placeholder = "search apps"
+
+# Keys inside the launcher. Each action takes a list of combos.
+[keybinds]
+next = ["down", "ctrl+n", "tab"]
+previous = ["up", "ctrl+p", "shift+tab"]
+launch = ["return"]
+close = ["escape"]
+
+# Clipboard history: copied text is remembered and browsed from its own hotkey.
+# Copies marked as concealed (e.g. by password managers) are never recorded.
+[clipboard]
+enabled = true
+hotkey = "alt+v"
+max_items = 200
+# Keep history across restarts, in $XDG_DATA_HOME/raymarch/clipboard.json (~/.local/share by default).
+persist = true
+# Paste into the frontmost app after choosing an entry (needs Accessibility permission).
+# When false, or without permission, the entry is only copied.
+paste = true
+placeholder = "Search clipboard…"
+
+# Most app shortcuts are imported from ~/.config/aerospace/aerospace.toml (see [apps] import).
+# ⌥ S runs music-home.sh, which names no app, so it is listed by hand.
+[apps.shortcuts]
+Spotify = "⌥ S"
+
+[hotkeys.commands]
+clipboard_history = "shift+cmd+h"
+define_word = "alt+d"
+pick_color = "alt+p"
