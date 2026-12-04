@@ -1,5 +1,5 @@
 {
-  "description": "Persistent tmux tab colors for Codex: white at start, yellow while working, green when done, red when interrupted.",
+  "description": "Persistent tmux tab colors for Codex (white at start, yellow while working, green when done, red when interrupted) and a terminal title set from the latest prompt.",
   "hooks": {
     "SessionStart": [
       {
@@ -28,6 +28,11 @@
           {
             "type": "command",
             "command": "/bin/bash \"$HOME/.config/scripts/codex-tmux-status.sh\" running",
+            "timeout": 3
+          },
+          {
+            "type": "command",
+            "command": "/bin/bash \"$HOME/.config/scripts/agent-prompt-title.sh\"",
             "timeout": 3
           }
         ]
