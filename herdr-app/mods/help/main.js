@@ -3,7 +3,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { keys, props, closeOverlay, theme } from "herdr";
+import { keys, props, closeOverlay, theme, window } from "herdr";
 
 const GROUPS = [
   ["spaces", /^space\./],
@@ -13,6 +13,53 @@ const GROUPS = [
   ["terminal", /^terminal\.|^send:/],
   ["window", /./],
 ];
+
+function formatShortcut(keys, mac) {
+  const labels = mac
+    ? { control: "⌃", alt: "⌥", shift: "⇧", platform: "⌘", function: "Fn" }
+    : { control: "Ctrl", alt: "Alt", shift: "⇧", platform: "Super", function: "Fn" };
+  const modifier = new Map([
+    ["ctrl", "control"], ["alt", "alt"], ["shift", "shift"], ["fn", "function"],
+    ["cmd", "platform"], ["super", "platform"], ["win", "platform"],
+    ["secondary", mac ? "platform" : "control"],
+  ]);
+  const keyLabels = new Map([...Object.entries(labels), ["escape", "Esc"], ["pageup", "Page Up"], ["pagedown", "Page Down"]]);
+  const lowerAscii = text => text.replace(/[A-Z]/g, letter => letter.toLowerCase());
+
+  return (keys ?? "").split(/\p{White_Space}+/u).filter(Boolean).map(stroke => {
+    const parts = stroke.split("-");
+    const held = new Set();
+    let key;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      const lower = lowerAscii(part);
+      const mod = modifier.get(lower);
+      if (mod) {
+        held.add(mod);
+      } else if (i === parts.length - 1) {
+        if (/^[A-Z]$/.test(part)) held.add("shift");
+        key = lower;
+      } else if (parts[i + 1] === "" && stroke.endsWith("-")) {
+        key = "-";
+        break;
+      } else if (parts[i + 1].length > 1 && parts[i + 1].startsWith(">")) {
+        key = part;
+        i++;
+      } else {
+        return stroke;
+      }
+    }
+    // A modifier-only stroke presses the first held key in GPUI's priority order.
+    if (key === undefined) {
+      key = ["shift", "control", "alt", "platform", "function"].find(mod => held.has(mod));
+      if (key === undefined) return stroke;
+      held.delete(key);
+    }
+    const first = [...key][0] ?? "";
+    const label = keyLabels.get(key) ?? first.toUpperCase() + key.slice(first.length);
+    return [...Object.keys(labels).filter(mod => held.has(mod)).map(mod => labels[mod]), label].join(mac ? "" : " ");
+  }).join(", ");
+}
 
 function label(action) {
   if (action.startsWith("send:")) return "type " + JSON.stringify(action.slice(5));
@@ -34,7 +81,9 @@ export default class Help extends View {
   render(cx) {
     const t = theme();
     const f = this.filter.toLowerCase();
-    const all = keys().filter((k) => !f || k.keys.includes(f) || label(k.action).includes(f));
+    const mac = window()?.platform === "macos";
+    const all = keys().map((k) => ({ ...k, shortcut: formatShortcut(k.keys, mac) }))
+      .filter((k) => !f || k.keys.toLowerCase().includes(f) || k.shortcut.toLowerCase().includes(f) || label(k.action).includes(f));
     const seen = new Set();
     const groups = GROUPS.map(([name, re]) => {
       const rows = all.filter((k) => !seen.has(k) && re.test(k.action) && (seen.add(k) || true));
@@ -80,7 +129,7 @@ export default class Help extends View {
                       .px(8)
                       .rounded(7)
                       .items_center()
-                      .child(div().w(190).text_color(t.accent).child(k.keys + (k.section !== "global" ? `  (${k.section})` : "")))
+                      .child(div().w(190).text_color(t.accent).child(k.shortcut + (k.section !== "global" ? `  (${k.section})` : "")))
                       .child(div().text_color(t.foreground).child(label(k.action))),
                   ),
                 ),

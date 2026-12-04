@@ -22438,7 +22438,10 @@ declare module "herdr" {
    *   terminal.park {terminal} (its pane goes, it keeps running; the menu's "Send back"),
    *   terminal.peek {terminal} (peek over the tab, with keep-as-tab and close),
    *   terminal.show {terminal?, pane?} (shown in the pane for now, in place of its own), terminal.copy, terminal.paste,
-   *   terminal.select {terminal?, at?: {row, col} | "cursor", mode?: "cell" | "word" | "line"} (replaces the selection; defaults to cursor and cell).
+   *   terminal.send_key {keys: string, terminal?} (one key in keys.json syntax, default: focused terminal, encoded in its current keyboard mode).
+   *   terminal.select {terminal?, at?: {row, col} | "cursor", to?: {row, col}, mode?: "cell" | "word" | "line"} (replaces the selection; defaults to cursor and cell).
+   *     With to, the view follows the exact moving end. Line mode with to covers whole screen rows,
+   *     including blank and soft-wrapped rows. Without to, word and line act like double and triple click.
    *   terminal.adjust_selection {terminal?, direction: "left" | "right" | "up" | "down" | "page_up" | "page_down" | "home" | "end" | "line_start" | "line_end"} (moves the inclusive moving end; view follows; fails without selection).
    *   terminal.clear_selection {terminal?}. No default keys or built-in copy mode.
    *   terminal.select_all {terminal?} (whole screen and scrollback, or only the alternate screen; Cmd+A on macOS).
@@ -22546,6 +22549,10 @@ declare module "herdr" {
     /** "done" means it finished while you weren't looking; it becomes "idle" once you look
      *  (here or on another Herdr client). */
     status: Status;
+    /** Epoch milliseconds when the agent's reported state last changed.
+     *  Looking at a done agent leaves this alone. Null if the core omits the initial
+     *  time (as with older cores for remote agents). */
+    since: number | null;
     /** What the agent reported (OSC 7501 `app`), e.g. "claude-code", "pi", "codex". */
     app: string | null;
     program: Program;
@@ -22599,6 +22606,9 @@ declare module "herdr" {
     movable: boolean;
     /** History scroll for a terminal pane's attached view; null for mod panes / alt-screen. Live. */
     scroll?: PaneScroll | null;
+    /** Solid program background as #rrggbb under an opted-in header, including
+     *  the pane's veil. Null when the app draws the usual header. Live. */
+    program_background: string | null;
   }
 
   /** Every pane in every tab. A pane header mod finds its own with
@@ -22619,6 +22629,16 @@ declare module "herdr" {
    *  selection is null when absent or without an attached view. Updates when selection changes,
    *  not on cursor motion or output. Start at the cursor with terminal.select and read selection.end. Live. */
   export function terminals(): (Record<string, any> & TerminalSelectionState)[];
+
+  /** Reads up to 128 rows from an attached terminal view, or returns null without a view.
+   *  from and count are nonnegative whole numbers. Row numbers match TerminalCell.
+   *  total includes the active screen. wrapped means the row wraps onto the next.
+   *  Empty cells have text ""; wide graphemes occupy two columns. Wide-character spacer
+   *  cells are omitted. Reads do not subscribe to output. */
+  export function terminalRows(terminal: string, from: number, count: number): {
+    total: number;
+    rows: { cells: { text: string; wide: boolean }[]; wrapped: boolean }[];
+  } | null;
 
   /** Zero-based cells. Rows count from the oldest retained history through the active screen.
    *  Output preserves positions until history is pruned or the grid reflows. */
@@ -22642,12 +22662,21 @@ declare module "herdr" {
    *  terminal commands (including a shown replacement or peek). Live. */
   export function focused(): ({ space: string; tab: string; pane: string | null; terminal: string | null; shown: string | null; agent: string | null; cwd: string | null } & TerminalSelectionState) | null;
 
-  /** The shown layout (layouts/<name>.json). Its name is shared("layout").
+  /** The layout as written with saved clicks. Option sets affect the window, not this tree.
+   *  Its name is shared("layout").
    *  Root `terminal_menu?: string` chooses a terminal right-click menu mod (default: "menu").
    *  Unknown names warn and fall back to "menu". This replaces the menu, not its items.
    *  Opens a pointer popup with mod.json overlay width/height (default 220×260).
-   *  Root `link_handlers?: string[]` selects terminal link mods in order. */
+   *  Root `link_handlers?: string[]` selects terminal link mods in order.
+   *  Root `options` declares options for Settings > Look in file order.
+   *  A tab block's `content.pane.corners` takes `{ radii: [number, number, number, number], outside: string }`.
+   *  The outside color must match the tab block's opaque solid background. */
   export function layout(): unknown;
+
+  /** The active layout's declared defaults with valid choices from settings.json
+   *  applied. Only declared keys of supported kinds are returned.
+   *  Live, without reloading the mod. */
+  export function layoutOptions(): Record<string, boolean | string>;
 
   /** The names of every layout in layouts/ (main first). */
   export function layouts(): string[];
@@ -22763,7 +22792,8 @@ declare module "herdr" {
    *  padding and opacity, terminal_line_height, terminal_cell_width and terminal_scroll_speed) with the
    *  person's zoom and sounds. terminal_line_height and terminal_cell_width: number, default 1, clamped
    *  to 0.8..2; terminal_scroll_speed: number, default 1, clamped to 0.1..5. Layout values override
-   *  settings.json. */
+   *  settings.json. On Windows, `wsl` is the active WSL distribution name when
+   *  Herdr is using WSL. The field is omitted otherwise. */
   export function settings(): Record<string, unknown>;
 
   /** Every key binding: { section, keys, action }. */
