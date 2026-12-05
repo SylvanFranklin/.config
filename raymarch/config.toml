@@ -36,7 +36,7 @@ selection = "#4d4c43"
 border = "#343f44"
 border_width = 1
 corner_radius = 12
-glass = true
+glass = false
 show_icons = true
 placeholder = "search apps"
 
@@ -68,11 +68,13 @@ pick_color = "alt+p"
 "spotify:play_pause" = "alt+shift+p"
 "keepassxc:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
-"raymarch:self_modify" = "cmd+s"
 "transcribe:record" = "f5"
 "transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
 "transcribe:history" = "alt+shift+t"
 "transcribe:paste_last" = "alt+shift+v"
+
+[hotkeys.launcher]
+"raymarch:self_modify" = "cmd+s"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
@@ -109,3 +111,4 @@ sounds = false
 [extensions.raymarch]
 settings = false
 keybinds = false
+self_modify_notify = false
