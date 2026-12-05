@@ -103,6 +103,8 @@
 #section("herdr", (
   ("⌘ G", "open lazygit"),
   ("⌘ ⇧ G", "open github"),
+  ("⌘ H", "open home space"),
+  ("⌘ M", "hide tab"),
 ), file: "herdr-app/keys.json")
 
 #section("raycast", (
