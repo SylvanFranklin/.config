@@ -219,73 +219,10 @@ rex.action{
   end,
 }
 
--- Herdr's sidebar (spaces and their numbered agents, the border collie on top),
--- as a pane at the left of the tab. See ~/.config/rex/sidebar.
-local SIDEBAR = HOME .. "/.config/rex/sidebar"
-local SIDEBAR_LABEL = "herdr sidebar"
-local sidebar_model = dofile(SIDEBAR .. "/model.lua")
-
-rex.action{
-  name  = "herdr_sidebar",
-  title = "Toggle Herdr Sidebar",
-  run   = function(ctx, args)
-    local view = rex.session.view{}
-    local wid = view and view.active_window_id
-    local win
-    for _, w in ipairs(view and view.windows or {}) do if w.window_id == wid then win = w end end
-    if not win then return end
-    local tiled
-    for _, l in ipairs(win.layers or {}) do
-      for _, b in ipairs(l.blocks or {}) do
-        if b.label == SIDEBAR_LABEL then
-          rex.call("block.close", { session_id = view.session_id, block_id = b.block_id })
-          return
-        end
-      end
-      if l.kind == "tiled" then tiled = l end
-    end
-    local root = tiled and tiled.layout and (tiled.layout.split and tiled.layout.split.split_id or tiled.layout.block_id)
-    -- The leftmost block, which will sit right of the sidebar.
-    local node = tiled and tiled.layout
-    while node and not node.block_id do
-      local s = node.split or node
-      node = s.before
-    end
-    local made, err = rex.session.new_split{
-      anchor_id = root, direction = "horizontal", side = "before", ratio = 0.25, focus = false,
-      layout = rex.layout.block{ flavor = SHELL, label = SIDEBAR_LABEL,
-        options = { shell = "none", command = { SIDEBAR .. "/sidebar.sh" } } },
-    }
-    if err ~= nil then error(err, 0) end
-    -- The app balances splits as they are made: narrow the sidebar after that.
-    local sidebar = made and made.block_ids and made.block_ids[1]
-    if sidebar and node then
-      local resize = rex.json.encode{ session_id = view.session_id, direction = "horizontal",
-        before_block_id = sidebar, after_block_id = node.block_id, ratio = 0.25 }
-      rex.exec({ "sh", "-c", "(sleep 0.4; \"$1\" api call session.resize_pane \"$2\") >/dev/null 2>&1 </dev/null &",
-        "sh", REX_BIN_PATH, resize }, { timeout = 5 })
-    end
-  end,
-}
-
--- Go to the agent with this number in the Herdr sidebar (Herdr's agent.select).
-rex.action{
-  name  = "go_agent",
-  title = "Go to Agent by Number",
-  args  = { index = "integer" },
-  run   = function(ctx, args)
-    local a = sidebar_model.agent(sidebar_model.scan(), args.index)
-    if not a then return end
-    rex.session.focus_block{ session_id = a.session_id, block_id = a.block_id }
-    rex.client.queue("session.select", { session_id = a.session_id, window_id = a.window_id })
-  end,
-}
-
 rex.bind("cmd+g", "open_github")
 rex.bind("shift+cmd+g", "open_program_tab", { argv = { "lazygit" }, label = "lazygit" })
 rex.bind("cmd+s", "go_folder", { path = "~/Documents/projects/StormySeas" })
-rex.bind("shift+cmd+s", "herdr_sidebar")
-rex.bind("ctrl+space>s", "client.sidebar.toggle")
+rex.bind("shift+cmd+s", "client.sidebar.toggle")
 rex.bind("cmd+e", "open_program_tab", { argv = { "codex", "--no-alt-screen" } })
 rex.bind("shift+cmd+e", "split_program_right", { argv = { "codex", "--no-alt-screen" } })
 rex.bind("shift+cmd+v", "open_program_tab", { argv = { "nvim" }, here = true })
@@ -306,7 +243,6 @@ rex.bind("cmd+l", "pane.focus_next")
 rex.bind("cmd+y", "border_collie_go")
 for i = 1, 9 do
   rex.bind("ctrl+" .. i, "go_session", { index = i })
-  rex.bind("cmd+ctrl+alt+shift+" .. i, "go_agent", { index = i })
 end
 rex.bind("cmd+c", "pane.copy")
 rex.bind("cmd+v", "pane.paste")
