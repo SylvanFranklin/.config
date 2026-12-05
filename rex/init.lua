@@ -40,10 +40,17 @@ rex.action{
     local w, err = rex.session.new_window{ layout = terminal(args.argv, cwd), window_label = args.label, focus = true }
     if err ~= nil then error(err, 0) end
     -- The server makes the window active, but the app keeps its own selected tab: show the new one.
-    if ctx.session_id and w and w.window_id then
-      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = w.window_id })
+    -- A key press may leave ctx.session_id unset, so ask the server which session it used.
+    local sid = ctx.session_id
+    if not sid then
+      local v = rex.session.view{}
+      sid = v and v.session_id
     end
-    return { session_id = ctx.session_id, window_id = w and w.window_id }
+    if sid and w and w.window_id then
+      rex.session.focus_window{ session_id = sid, window_id = w.window_id }
+      rex.client.queue("session.select", { session_id = sid, window_id = w.window_id })
+    end
+    return { session_id = sid, window_id = w and w.window_id }
   end,
 }
 
