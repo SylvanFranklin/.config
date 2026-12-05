@@ -70,6 +70,7 @@ pick_color = "alt+p"
 "screenshot:area" = "alt+c"
 "raymarch:self_modify" = "cmd+s"
 "transcribe:record" = "f5"
+"transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
 "transcribe:history" = "alt+shift+t"
 "transcribe:paste_last" = "alt+shift+v"
 
