@@ -30,7 +30,34 @@ local function terminal(command, cwd)
   return rex.layout.block{ flavor = SHELL, options = { command = command, cwd = cwd } }
 end
 
--- Open a new tab that runs a program, as Herdr's tab.new with argv did.
+-- Open a new tab that runs a program, and show it in the app that pressed the key.
+-- The app ignores a select queued before it hears of the new window, so a short
+-- background job asks the app to show the tab once the window exists.
+local REX_BIN_PATH -- set below, after REX_BIN is known
+
+local function app_client(ctx)
+  if ctx.client_id then return ctx.client_id end
+  local list = rex.call("client.list", {})
+  for _, c in ipairs((list and list.clients) or {}) do
+    if c.info and c.info.kind == "app" then return c.client_id end
+  end
+end
+
+local function show_window(ctx, session_id, window_id)
+  rex.session.focus_window{ session_id = session_id, window_id = window_id }
+  rex.client.queue("session.select", { session_id = session_id, window_id = window_id })
+  local client = app_client(ctx)
+  if not client then return end
+  local script = [[
+for d in 0.15 0.4; do
+  sleep "$d"
+  "$1" -C "$2" do session.select session_id="$3" window_id="$4"
+done
+]]
+  rex.exec({ "sh", "-c", "(" .. script .. ") >/dev/null 2>&1 </dev/null &", "sh",
+    REX_BIN_PATH, client, session_id, window_id }, { timeout = 5 })
+end
+
 rex.action{
   name  = "open_program_tab",
   title = "Open Program in New Tab",
@@ -39,17 +66,12 @@ rex.action{
     local cwd = args.here and focused_cwd(ctx) or nil
     local w, err = rex.session.new_window{ layout = terminal(args.argv, cwd), window_label = args.label, focus = true }
     if err ~= nil then error(err, 0) end
-    -- The server makes the window active, but the app keeps its own selected tab: show the new one.
-    -- A key press may leave ctx.session_id unset, so ask the server which session it used.
     local sid = ctx.session_id
     if not sid then
       local v = rex.session.view{}
       sid = v and v.session_id
     end
-    if sid and w and w.window_id then
-      rex.session.focus_window{ session_id = sid, window_id = w.window_id }
-      rex.client.queue("session.select", { session_id = sid, window_id = w.window_id })
-    end
+    if sid and w and w.window_id then show_window(ctx, sid, w.window_id) end
     return { session_id = sid, window_id = w and w.window_id }
   end,
 }
@@ -163,6 +185,7 @@ rex.action{
 local COLLIE = HOME .. "/.config/rex/border-collie"
 local collie_agents = dofile(COLLIE .. "/agents.lua")
 local REX_BIN = HOME .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+REX_BIN_PATH = REX_BIN
 
 rex.action{
   name  = "border_collie",
