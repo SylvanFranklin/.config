@@ -66,6 +66,8 @@ pick_color = "alt+p"
 "keepassxc:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
 "raymarch:self_modify" = "cmd+s"
+"transcribe:toggle" = "alt+t"
+"transcribe:history" = "alt+shift+t"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
@@ -91,3 +93,6 @@ enabled = true
 
 [extensions.system_settings]
 enabled = false
+
+[extensions.transcribe]
+enabled = true
