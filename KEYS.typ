@@ -100,6 +100,11 @@
   ("⌥ V", "type clipboard as keystrokes"),
 ), note: "⌥ D define popup is not loaded", file: "~/.hammerspoon/init.lua")
 
+#section("herdr", (
+  ("⌘ G", "open lazygit"),
+  ("⌘ ⇧ G", "open github"),
+), file: "herdr-app/keys.json")
+
 #section("raycast", (
   ("⌘ space", "open raycast"),
   ("⌥ I", "ai chat"),
