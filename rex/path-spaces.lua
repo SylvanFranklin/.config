@@ -2,7 +2,8 @@
 -- named by a path, and a new tab moves to the session of the folder its first
 -- terminal starts in. A tab stays put when you cd in it later. Runs all the time:
 --   rex do --all ~/.config/rex/path-spaces.lua
--- Not started yet: it needs something to keep it running, such as a launchd agent.
+-- (started at login, and again if it stops, by the launchd agent in
+-- ~/.config/rex/com.superlogical.rex.path-spaces.plist, linked from ~/Library/LaunchAgents).
 
 local HOME = os.getenv("HOME")
 local TERMINAL = "com.superlogical.terminal"

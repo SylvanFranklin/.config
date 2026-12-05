@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.superlogical.rex.path-spaces</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/sylvanfranklin/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex</string>
+    <string>--autostart=false</string>
+    <string>do</string>
+    <string>--all</string>
+    <string>/Users/sylvanfranklin/.config/rex/path-spaces.lua</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardErrorPath</key><string>/tmp/rex-path-spaces.log</string>
+  <key>StandardOutPath</key><string>/tmp/rex-path-spaces.log</string>
+</dict>
+</plist>
