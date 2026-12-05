@@ -68,8 +68,9 @@ pick_color = "alt+p"
 "keepassxc:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
 "raymarch:self_modify" = "cmd+s"
-"transcribe:toggle" = "alt+t"
+"transcribe:record" = "f5"
 "transcribe:history" = "alt+shift+t"
+"transcribe:paste_last" = "cmd+alt+v"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
