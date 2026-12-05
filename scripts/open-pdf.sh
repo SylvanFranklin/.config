@@ -6,6 +6,8 @@ DIRS=(
     "$HOME/Downloads/"
 )
 
+SIOYEK="$(command -v sioyek 2>/dev/null || echo /Applications/sioyek.app/Contents/MacOS/sioyek)"
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/skim-themes.sh"
 
@@ -102,12 +104,12 @@ fi
 
 if [[ -n "${TMUX:-}" ]]; then
     runner_session="${TMUX_RUNNER_SESSION:-background}"
-    run_in_runner_session "$runner_session" "pdf" "exec $(shell_join sioyek "$selected")"
+    run_in_runner_session "$runner_session" "pdf" "exec $(shell_join "$SIOYEK" "$selected")"
     focus_sioyek
     tmux display-message "Opened PDF in tmux session: $runner_session"
     exit 0
 fi
 
-sioyek "$selected" &
+"$SIOYEK" "$selected" &
 focus_sioyek
 wait "$!"

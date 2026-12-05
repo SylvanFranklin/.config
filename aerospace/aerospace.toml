@@ -85,7 +85,6 @@ alt-shift-8 = 'move-node-to-workspace ANKI'
 alt-shift-9 = 'move-node-to-workspace SIOYEK'
 alt-shift-0 = 'move-node-to-workspace DAVINCI'
 alt-shift-c = 'move-node-to-workspace AGENTHARNESS'
-alt-shift-s = 'move-node-to-workspace MUSIC'
 alt-shift-y = 'move-node-to-workspace RAYCASTAI'
 
 # Monitor flow
