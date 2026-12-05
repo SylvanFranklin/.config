@@ -209,6 +209,7 @@ if.app-id = 'com.raycast.macos'
 if.window-title-regex-substring = 'AI Chat'
 run = 'move-node-to-workspace RAYCASTAI'
 
+# Rex disables its window buttons, so AeroSpace floats it as a dialog; tile it.
 [[on-window-detected]]
 if.app-id = 'com.superlogical.rex'
-run = 'move-node-to-workspace REX'
+run = ['layout tiling', 'move-node-to-workspace REX']
