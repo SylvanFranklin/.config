@@ -65,7 +65,7 @@ pick_color = "alt+p"
 "spotify:play_pause" = "alt+shift+p"
 "keepassxc:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
-"raymarch:self_modify" = "ctrl+alt+s"
+"raymarch:self_modify" = "cmd+s"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
