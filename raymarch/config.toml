@@ -55,6 +55,7 @@ placeholder = "Search clipboard…"
 Spotify = "⌥ S"
 
 [hotkeys.commands]
+sleep = "alt+shift+s"
 "clipboard:history" = "shift+cmd+h"
 "dictionary:search" = "alt+d"
 pick_color = "alt+p"
@@ -85,4 +86,7 @@ enabled = true
 enabled = true
 
 [extensions.herdr]
+enabled = true
+
+[extensions.system_settings]
 enabled = true
