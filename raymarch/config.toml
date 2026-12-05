@@ -104,6 +104,7 @@ enabled = true
 
 [extensions.transcribe]
 enabled = true
+sounds = false
 
 [extensions.raymarch]
 settings = false
