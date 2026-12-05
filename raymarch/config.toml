@@ -70,7 +70,7 @@ pick_color = "alt+p"
 "raymarch:self_modify" = "cmd+s"
 "transcribe:record" = "f5"
 "transcribe:history" = "alt+shift+t"
-"transcribe:paste_last" = "cmd+alt+v"
+"transcribe:paste_last" = "alt+shift+v"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
