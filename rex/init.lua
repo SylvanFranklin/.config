@@ -37,8 +37,13 @@ rex.action{
   args  = { argv = "array", label = "string?", here = "boolean?" },
   run   = function(ctx, args)
     local cwd = args.here and focused_cwd(ctx) or nil
-    local w, err = rex.session.new_window{ layout = terminal(args.argv, cwd), window_label = args.label }
+    local w, err = rex.session.new_window{ layout = terminal(args.argv, cwd), window_label = args.label, focus = true }
     if err ~= nil then error(err, 0) end
+    -- The server makes the window active, but the app keeps its own selected tab: show the new one.
+    if ctx.session_id and w and w.window_id then
+      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = w.window_id })
+    end
+    return { session_id = ctx.session_id, window_id = w and w.window_id }
   end,
 }
 
@@ -196,6 +201,10 @@ rex.bind("alt+cmd+[", "session.previous")
 rex.bind("cmd+p", "open_program_tab", { argv = { "bash", HOME .. "/.config/scripts/open-pdf.sh" }, label = "pdf" })
 rex.bind("shift+cmd+y", "open_program_tab", { argv = { "yazi" }, label = "yazi", here = true })
 rex.bind("cmd+d", "go_folder", { path = "~/.config" })
+-- Sessionizer (tmux prefix+f / Herdr cmd+f): skim picker in a new tab, sessions via the rex CLI.
+local SESSIONIZER = { argv = { "bash", HOME .. "/.config/scripts/rex-sessionizer.sh" }, label = "sessionizer" }
+rex.bind("cmd+f", "open_program_tab", SESSIONIZER)
+rex.bind("ctrl+space>f", "open_program_tab", SESSIONIZER)
 rex.bind("shift+cmd+w", "pane.close")
 rex.bind("f2", "client.tab.rename")
 rex.bind("shift+f2", "session.rename")

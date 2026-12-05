@@ -466,11 +466,7 @@ export default class Spaces extends View {
       const telling = live && live !== prog && !/^[~/]|^[A-Za-z]:\\/.test(live) && !live.includes("@") && live.toLowerCase() !== pane?.program?.key;
       return (tab.panes > 1 || tab.name === prog || !tab.named) && telling ? live : tab.panes > 1 ? String(tab.index) : tab.name;
     };
-    const available = agents().filter(a => {
-      if (![a.app, a.program?.key, a.program?.name].some(v => (v ?? "").toLowerCase() === "codex")) return true;
-      const name = clean(label(a));
-      return name && !/^codex$/i.test(name) && !/^\d+$/.test(name) && name !== a.address && name !== a.address.split("/").pop() && !/^t\d[\da-z]*$/i.test(name);
-    });
+    const available = agents();
     this.agentList = rows.flatMap(r => available.filter(a => a.space === r.w.id));
     this.agentLabels = new Map(this.agentList.map(a => [a.address, label(a)]));
     this.agentTerminals = terminals();
@@ -495,7 +491,7 @@ export default class Spaces extends View {
       const pic = icon(a.program, 16);
       const label = this.agentLabels.get(a.address);
       const session = label && !/^\d+$/.test(label) ? label : a.title;
-      const name = session && !/^(?:[~\/]|[A-Za-z]:\\)/.test(session) && !/^\d+$/.test(session) ? session : a.program?.name || "Agent";
+      const name = session && !/^(?:[~\/]|[A-Za-z]:\\)/.test(session) && !/^\d+$/.test(session) && session !== a.address && session !== a.address.split("/").pop() ? session : a.program?.name || "Agent";
       const row = h_flex().id(`ag-${a.address}`).h(30).flex_none().items_center().rounded(8)
         .px(collapsed ? 8 : 8).when(!collapsed, el => el.pl(24)).gap(9).relative()
         // Working agents get the tab bar's spinner in the gap before their number.

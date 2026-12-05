@@ -48,10 +48,10 @@
   ("⌥ M", "mail → MAIL"),
   ("⌥ N", "anki → ANKI"),
   ("⌥ R", "sioyek → SIOYEK"),
-  ("⌥ O", "obs → DAVINCI"),
   ("⌥ S", "music → MUSIC"),
   ("⌥ Y", "raycast ai chat → RAYCASTAI"),
   ("hyper F", "figma → FIGMA"),
+  ("hyper O", "obs → DAVINCI"),
   ("hyper V", "davinci resolve → DAVINCI"),
   ("hyper X", "excel → X"),
 ), note: "open or focus the app on its home workspace")
