@@ -8,6 +8,13 @@ input=$(cat)
 prompt=$(printf '%s' "$input" | /usr/bin/env jq -r '.prompt // empty' 2>/dev/null) || exit 0
 [[ -n "$prompt" ]] || exit 0
 
+# Claude also sends background task results through UserPromptSubmit. Keep the
+# current task title when those machine-generated messages arrive.
+first_line=${prompt%%$'\n'*}
+if [[ "$first_line" =~ ^[[:space:]]*\<task-notification\>[[:space:]]*$ ]]; then
+    exit 0
+fi
+
 # First non-empty line, control characters removed, spaces collapsed.
 title=$(printf '%s\n' "$prompt" | LC_ALL=C tr -d '\000-\010\013-\037\177' | awk 'NF { $1 = $1; print; exit }')
 [[ -n "$title" ]] || exit 0
