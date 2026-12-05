@@ -99,6 +99,9 @@ enabled = true
 [extensions.system_settings]
 enabled = false
 
+[extensions.natural_calc]
+enabled = true
+
 [extensions.transcribe]
 enabled = true
 
