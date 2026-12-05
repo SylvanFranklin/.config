@@ -2,6 +2,7 @@
 
 # Global shortcut that shows/hides the launcher.
 hotkey = "cmd+space"
+launch_at_login = true
 
 [search]
 # Directories scanned for .app bundles. "~" expands to your home directory.
@@ -45,17 +46,7 @@ previous = ["up", "ctrl+p", "shift+tab"]
 launch = ["return"]
 close = ["escape"]
 
-# Clipboard history: copied text is remembered and browsed from its own hotkey.
-# Copies marked as concealed (e.g. by password managers) are never recorded.
-[clipboard]
-enabled = true
-hotkey = "alt+v"
-max_items = 200
-# Keep history across restarts, in $XDG_DATA_HOME/raymarch/clipboard.json (~/.local/share by default).
-persist = true
-# Paste into the frontmost app after choosing an entry (needs Accessibility permission).
-# When false, or without permission, the entry is only copied.
-paste = true
+[extensions.clipboard]
 placeholder = "Search clipboard…"
 
 # Most app shortcuts are imported from ~/.config/aerospace/aerospace.toml (see [apps] import).
@@ -64,6 +55,34 @@ placeholder = "Search clipboard…"
 Spotify = "⌥ S"
 
 [hotkeys.commands]
-clipboard_history = "shift+cmd+h"
-define_word = "alt+d"
+"clipboard:history" = "shift+cmd+h"
+"dictionary:search" = "alt+d"
 pick_color = "alt+p"
+"brew:install" = "alt+i"
+"brew:uninstall" = "alt+u"
+"screenshot:ocr" = "alt+o"
+"spotify:play_pause" = "alt+shift+p"
+"keepassxc:search" = "shift+cmd+k"
+"screenshot:area" = "alt+c"
+
+[hotkeys.apps]
+Tailscale = "ctrl+alt+shift+cmd+t"
+
+[extensions.spotify]
+enabled = true
+
+[extensions.keepassxc]
+enabled = true
+database = "~/Passwords.kdbx"
+
+[extensions.rex]
+enabled = true
+
+[extensions.taildrop]
+enabled = true
+
+[extensions.airdrop]
+enabled = true
+
+[extensions.herdr]
+enabled = true
