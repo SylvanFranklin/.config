@@ -13,7 +13,7 @@ default-root-container-orientation = 'auto'
 persistent-workspaces = [
     'GHOSTTY', 'HELIUM', 'FINDER', 'VESKTOP', 'MSG',
     'FIGMA', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
-    'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X',
+    'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX',
 ]
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
@@ -105,9 +105,9 @@ cmd-alt-ctrl-shift-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aer
 cmd-alt-ctrl-shift-o = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.obsproject.obs-studio"'
 alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FINDER com.apple.finder"'
 alt-n = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ANKI net.ankiweb.anki"'
-alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair SIOYEK info.sioyek.sioyek"'
+alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair REX com.superlogical.rex"'
 alt-s = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/music-home.sh"'
-alt-y = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/raycast-ai.sh"'
+alt-y = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair SIOYEK info.sioyek.sioyek"'
 alt-m = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MAIL com.apple.mail"'
 
 # Recovery mode (Option+semicolon)
@@ -208,3 +208,7 @@ run = 'move-node-to-workspace OBSIDIAN'
 if.app-id = 'com.raycast.macos'
 if.window-title-regex-substring = 'AI Chat'
 run = 'move-node-to-workspace RAYCASTAI'
+
+[[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+run = 'move-node-to-workspace REX'

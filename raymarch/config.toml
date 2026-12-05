@@ -53,6 +53,8 @@ placeholder = "Search clipboard…"
 # ⌥ S runs music-home.sh, which names no app, so it is listed by hand.
 [apps.shortcuts]
 Spotify = "⌥ S"
+Rex = "⌥ R"
+sioyek = "⌥ Y"
 
 [hotkeys.commands]
 "macos:sleep" = "alt+shift+s"
