@@ -89,5 +89,8 @@ enabled = true
 [extensions.herdr]
 enabled = true
 
+[extensions.agents]
+enabled = true
+
 [extensions.system_settings]
 enabled = false
