@@ -145,9 +145,10 @@ run = 'move-node-to-workspace MSG'
 if.app-id = 'com.figma.Desktop'
 run = 'move-node-to-workspace FIGMA'
 
+# Isocast runs with Hide Title Bar on, so AeroSpace floats it as a dialog; tile it.
 [[on-window-detected]]
 if.app-id = 'dev.isocast.release'
-run = 'move-node-to-workspace ISOCAST'
+run = ['layout tiling', 'move-node-to-workspace ISOCAST']
 
 [[on-window-detected]]
 if.app-id = 'com.obsproject.obs-studio'
