@@ -40,6 +40,10 @@
   ("letters", "colemak mod-dh layout"),
 ), file: "karabiner/karabiner.json")
 
+#section("window manager", (
+  ("hyper W", "switch aerospace ↔ dinky"),
+), note: "dinky has the aerospace keys below, with these changes:\nno ⌥ ⇧ M, no service backspace / M, service S sorts windows\nISOCAST shares DAVINCI, no OBSIDIAN, spaces 11…16 have no number key", file: "scripts/wm.sh, dinky/dinky.toml")
+
 #section("aerospace · apps", (
   ("⌥ A", "herdr → GHOSTTY"),
   ("⌥ W", "helium → HELIUM"),
