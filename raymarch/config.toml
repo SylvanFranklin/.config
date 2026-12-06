@@ -18,6 +18,8 @@ paths = [
 max_depth = 2
 # true = list every app as soon as the launcher opens; false = only after typing.
 expanded = true
+# Keep the root search text when the launcher closes.
+keep_query = true
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
