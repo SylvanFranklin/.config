@@ -33,7 +33,7 @@ font_size = 16
 background = "#000000"
 foreground = "#d3c6aa"
 dimmed = "#859289"
-accent = "#1F98F6"   # UI accents: running apps' kind, highlighted messages
+accent = "#a7c080"   # UI accents: running apps' kind, highlighted messages
 symbols = ""         # command symbols; empty = accent
 selection = "#4d4c43"
 border = "#343f44"
@@ -69,6 +69,7 @@ pick_color = "alt+p"
 "brew:uninstall" = "alt+u"
 "screenshot:ocr" = "alt+o"
 "spotify:play_pause" = "alt+shift+p"
+
 "keepassxc:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
 "transcribe:record" = "f5"
