@@ -112,6 +112,15 @@ enabled = true
 [extensions.transcribe]
 enabled = true
 sounds = false
+# spelled as written in any case, with or without spaces or hyphens ("stormy seas" → "StormySeas")
+vocabulary = ["StormySeas", "Typst", "Herdr", "Svelte", "Talthybius"]
+
+[extensions.transcribe.replacements]
+Typst = ["typist", "type st", "tipst"]
+Herdr = ["herder", "herders", "her dr", "hurdur"]
+Svelte = ["svelt", "svelt's", "svelte"]
+Talthybius = ["talthibius", "tal thibius", "talthybios", "tal thy bius", "tall thibius"]
+StormySeas = ["stormy sea's", "stormy C's"]
 
 [extensions.raymarch]
 settings = false
