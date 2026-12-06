@@ -22,6 +22,7 @@ const patFrameMs = 50;
 const coats = { black: "mods/border-collie", brown: "mods/border-collie/brown" };
 const coatOrder = ["black", "brown", "both"];
 const size = 175;
+const backSize = 165;
 const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
 function patFrame(t) {
   if (t < patFrameMs) return 1;
@@ -114,9 +115,9 @@ export default class BorderCollie extends View {
     };
     // Back to front. The box holds the whole pair, so centering it centers both dogs.
     const dogs = this.coat === "both"
-      ? [{ base: coats.brown, x: offset.x, y: 0 }, { base: coats.black, x: 0, y: offset.y }]
-      : [{ base: coats[this.coat], x: 0, y: 0 }];
-    const w = size + Math.max(...dogs.map(d => d.x)), h = size + Math.max(...dogs.map(d => d.y));
+      ? [{ base: coats.brown, x: offset.x, y: 0, size: backSize }, { base: coats.black, x: 0, y: offset.y, size }]
+      : [{ base: coats[this.coat], x: 0, y: 0, size }];
+    const w = Math.max(...dogs.map(d => d.x + d.size)), h = Math.max(...dogs.map(d => d.y + d.size));
     const needy = neediestAgent();
     return v_flex().id("border-collie").size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
@@ -124,7 +125,7 @@ export default class BorderCollie extends View {
       .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
       .child(div().h(46).flex().items_center().justify_center().text_size(20)
         .child("border collai" + (this.coat === "both" ? "s" : "")))
-      .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y }) => [
+      .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y, size }) => [
         image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
         ...(still === null ? [] : [1, 2, 3].map(n =>
