@@ -121,7 +121,7 @@ enabled = true
 [extensions.transcribe]
 enabled = true
 sounds = false
-vocabulary = ["StormySeas", "Typst", "Herdr", "Svelte", "Talthybius", "Sioyek"]
+# vocabulary = ["StormySeas", "Typst", "Herdr", "Svelte", "Talthybius", "Sioyek"]
 
 [extensions.raymarch]
 settings = false
