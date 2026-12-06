@@ -79,6 +79,7 @@ pick_color = "alt+p"
 
 [hotkeys.launcher]
 "raymarch:self_modify" = "cmd+s"
+"raymarch:home_agent" = "cmd+h"
 
 [hotkeys.apps]
 Tailscale = "ctrl+alt+shift+cmd+t"
