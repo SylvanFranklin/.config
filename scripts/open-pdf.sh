@@ -65,6 +65,11 @@ focus_sioyek() {
     local workspace="SIOYEK"
     local window_id=""
 
+    if command -v dinky >/dev/null 2>&1 && dinky list-modes --current >/dev/null 2>&1; then
+        "$HOME/.config/scripts/dinky-home.sh" --repair 9 "$bundle_id"
+        return 0
+    fi
+
     command -v aerospace >/dev/null 2>&1 || return 0
 
     for _ in {1..20}; do
