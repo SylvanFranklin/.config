@@ -1,4 +1,5 @@
 import { View, div, image } from "gpui-kit";
+import { v_flex } from "gpui-base";
 import { agents, nextCommand, run, window } from "herdr";
 
 // Lying down is the hub pose. Each other pose has a 10-frame clip that goes
@@ -117,10 +118,11 @@ export default class BorderCollie extends View {
       : [{ base: coats[this.coat], x: 0, y: 0 }];
     const w = size + Math.max(...dogs.map(d => d.x)), h = size + Math.max(...dogs.map(d => d.y));
     const needy = neediestAgent();
-    return div().id("border-collie").size_full().flex().items_center().justify_center()
+    return v_flex().id("border-collie").size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
       // The agent is read again at click time: the list can change after render.
       .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
+      .child(div().text_size(20).child("border call AI"))
       .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y }) => [
         image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
