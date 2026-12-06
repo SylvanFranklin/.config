@@ -16,8 +16,6 @@ persistent-workspaces = [
     'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX', 'ISOCAST',
 ]
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
-# Gives control to dinky if dinky was the last window manager (see scripts/wm.sh).
-after-startup-command = ['exec-and-forget $HOME/.config/scripts/wm.sh boot']
 
 [key-mapping]
 preset = 'qwerty'
@@ -112,9 +110,6 @@ alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh 
 alt-s = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/music-home.sh"'
 alt-y = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair SIOYEK info.sioyek.sioyek"'
 alt-m = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MAIL com.apple.mail"'
-
-# Window manager switch: AeroSpace <-> dinky
-cmd-alt-ctrl-shift-w = 'exec-and-forget $HOME/.config/scripts/wm.sh toggle'
 
 # Recovery mode (Option+semicolon)
 [mode.service.binding]

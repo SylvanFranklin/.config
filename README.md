@@ -45,6 +45,4 @@ This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabin
 
    This hides the Dock with a 1,000-second reveal delay, turns on Reduce Motion, hides the menu bar, selects Dark appearance, and keeps scroll bars visible. The script restarts the Dock and SystemUIServer.
 
-7. Optional: build [dinky](https://github.com/mikker/Dinky) in `~/Dinky` (`IDENTITY="<codesign identity>" just install`) and add 16 desktops to the main display in Mission Control. `scripts/wm.sh toggle` (hyper W) switches between AeroSpace and dinky. `dinky/dinky.toml` is the port of `aerospace/aerospace.toml`.
-
-8. Sign in to your apps and services. A clone only restores tracked files. It does not restore ignored files, credentials, SSH keys, app permissions, or uncommitted changes. Copy any required local Herdr, Rex, or other app data from a secure backup. Review the copied files before use.
+7. Sign in to your apps and services. A clone only restores tracked files. It does not restore ignored files, credentials, SSH keys, app permissions, or uncommitted changes. Copy any required local Herdr, Rex, or other app data from a secure backup. Review the copied files before use.
