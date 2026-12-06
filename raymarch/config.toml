@@ -97,6 +97,9 @@ enabled = true
 paths = ["~/PDFs"]
 app = "sioyek"
 
+[extensions.files]
+enabled = false
+
 [extensions.rex]
 enabled = true
 
