@@ -5,6 +5,8 @@ hotkey = "cmd+space"
 launch_at_login = true
 # Apply changes to this file as soon as it is saved, also while the launcher is open.
 live_reload = true
+# false = the launcher stays open when focus moves elsewhere; escape or the hotkey closes it.
+close_on_focus_loss = false
 
 [search]
 # Directories scanned for .app bundles. "~" expands to your home directory.
