@@ -73,6 +73,10 @@ require("typst-preview").setup({
 	dependencies_bin = {
 		tinymist = vim.fn.executable(custom_tinymist) == 1 and custom_tinymist or nil,
 	},
+	-- Use the repository as the Typst root, so that imports above the file's directory work.
+	get_root = function(path)
+		return os.getenv("TYPST_ROOT") or vim.fs.root(path, ".git") or vim.fn.fnamemodify(path, ":p:h")
+	end,
 })
 
 require("csvview").setup({
