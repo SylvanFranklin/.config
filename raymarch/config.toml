@@ -91,6 +91,11 @@ enabled = true
 enabled = true
 database = "~/Passwords.kdbx"
 
+[extensions.pdf]
+enabled = true
+paths = ["~/PDFs"]
+app = "sioyek"
+
 [extensions.rex]
 enabled = true
 
