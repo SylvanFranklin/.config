@@ -2,7 +2,6 @@
 
 DIRS=(
     "$HOME"
-    "$HOME/documents/projects"
     "$HOME/documents"
     "$HOME/Movies"
 )

@@ -223,7 +223,7 @@ rex.action{
 
 rex.bind("cmd+g", "open_github")
 rex.bind("shift+cmd+g", "open_program_tab", { argv = { "lazygit" }, label = "lazygit" })
-rex.bind("cmd+s", "go_folder", { path = "~/Documents/projects/StormySeas" })
+rex.bind("cmd+s", "go_folder", { path = "~/stormyseas" })
 rex.bind("shift+cmd+s", "client.sidebar.toggle")
 rex.bind("cmd+e", "open_program_tab", { argv = { "codex", "--no-alt-screen" } })
 rex.bind("shift+cmd+e", "split_program_right", { argv = { "codex", "--no-alt-screen" } })

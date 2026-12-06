@@ -26,7 +26,7 @@ export default class Workflow extends View {
   init(_props, cx) {
     cx.spawn(async cx => { for (;;) {
       const c = await nextCommand();
-      const roots = { notes: "/Documents/notes", projects: "/Documents/projects", stormyseas: "/Documents/projects/StormySeas", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
+      const roots = { notes: "/Documents/notes", projects: "", stormyseas: "/stormyseas", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
       if (Object.prototype.hasOwnProperty.call(roots, c)) goFolder(home() + roots[c]);
       else if (c === "location") cx.spawn(async () => this.openLocation());
       else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
@@ -106,7 +106,7 @@ export default class Workflow extends View {
       const before = (space.tabs ?? []).map(t => t.id);
       const listPath = machine ? `${path}.list` : null;
       if (machine) {
-        const result = await exec("/bin/sh", ["-c", 'printf "%s\\n" "$HOME/.config"; for d in "$HOME" "$HOME/Documents/projects" "$HOME/Documents" "$HOME/Movies"; do if [ -d "$d" ]; then find "$d" -mindepth 1 -maxdepth 1 -type d ! -name ".*" -print || exit; fi; done'], { on: machine });
+        const result = await exec("/bin/sh", ["-c", 'printf "%s\\n" "$HOME/.config"; for d in "$HOME" "$HOME/Documents" "$HOME/Movies"; do if [ -d "$d" ]; then find "$d" -mindepth 1 -maxdepth 1 -type d ! -name ".*" -print || exit; fi; done'], { on: machine });
         if (result.code !== 0) throw new Error(result.stderr || "Could not list folders.");
         await writeTextFile(listPath, result.stdout, null);
       }
