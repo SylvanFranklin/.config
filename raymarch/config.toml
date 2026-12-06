@@ -76,6 +76,7 @@ pick_color = "alt+p"
 "transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
 "transcribe:history" = "alt+shift+t"
 "transcribe:paste_last" = "alt+shift+v"
+"pdf:open" = "shift+cmd+p"
 
 [hotkeys.launcher]
 "raymarch:self_modify" = "cmd+s"
