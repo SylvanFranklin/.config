@@ -15,8 +15,8 @@ When scaffolding a new app:
 If an existing project already uses a different stack, follow the existing stack instead of forcing a migration.
 
 Local environment defaults:
-- the main local project root is `~/Documents/projects` (`/Users/sylvanfranklin/Documents/projects`)
-- if I refer to "my projects" or ask to create a new project without specifying a path, prefer `~/Documents/projects`
+- projects are stored flat in the home directory (`/Users/sylvanfranklin`)
+- if I refer to "my projects" or ask to create a new project without specifying a path, prefer `~`
 - local config and dotfiles live in `~/.config` (`/Users/sylvanfranklin/.config`)
 - I have a Mac mini on the same local network that I use as a headless personal server
 - SSH into the Mac mini with `ssh sylvan@Sylvans-mac-mini.local`

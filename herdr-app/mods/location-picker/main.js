@@ -14,7 +14,7 @@ export default class LocationPicker extends View {
     cx.spawn(async cx => {
       try {
         const h = home();
-        const r = await exec("/bin/zsh", ["-lc", 'for d in "$HOME" "$HOME/Documents/projects" "$HOME/Documents" "$HOME/Movies"; do [ -d "$d" ] && find "$d" -mindepth 1 -maxdepth 1 -type d -not -name ".*" -print; done']);
+        const r = await exec("/bin/zsh", ["-lc", 'for d in "$HOME" "$HOME/Documents" "$HOME/Movies"; do [ -d "$d" ] && find "$d" -mindepth 1 -maxdepth 1 -type d -not -name ".*" -print; done']);
         if (r.code !== 0) this.error = "Some folders could not be listed.";
         this.items = [...new Set([h, ...r.stdout.split("\n").filter(Boolean)])].sort((a,b) => a.localeCompare(b));
       } catch (e) { this.error = String(e); }

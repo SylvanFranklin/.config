@@ -68,7 +68,7 @@ vim.pack.add({
 
 
 
-local custom_tinymist = vim.fn.expand("~/Documents/projects/tinymist-preview-custom/target/release/tinymist")
+local custom_tinymist = vim.fn.expand("~/tinymist-preview-custom/target/release/tinymist")
 require("typst-preview").setup({
 	dependencies_bin = {
 		tinymist = vim.fn.executable(custom_tinymist) == 1 and custom_tinymist or nil,
@@ -174,7 +174,7 @@ local function python_root(bufnr, on_dir)
 		"pyrightconfig.json", "pyproject.toml", "setup.py", "setup.cfg",
 		"requirements.txt", "Pipfile", "ruff.toml", ".ruff.toml",
 	}) or vim.fs.root(bufnr, ".git")
-	local projects = vim.fs.normalize(vim.fn.expand("~/Documents/projects"))
+	local projects = vim.fs.normalize(vim.fn.expand("~"))
 	if not root or vim.fs.normalize(root) == projects then root = vim.fs.dirname(name) end
 	if root and root ~= "" then on_dir(root) end
 end

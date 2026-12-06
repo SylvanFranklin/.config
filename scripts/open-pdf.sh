@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DIRS=(
-    "$HOME/documents/textbooks"
+    "$HOME/PDFs"
     "$HOME/Downloads/"
 )
 
