@@ -17,8 +17,8 @@ const patHoldMs = 420;
 const patMs = 520;
 const patFrameMs = 50;
 // Shift-click cycles the coat: black, brown, then both (brown behind, offset up
-// and right, the pair centered). Black is the original art; brown/ holds the same
-// frames recolored. The choice is kept in localStorage.
+// and right, the pair centered). The brown dog uses its own draft animation.
+// The choice is kept in localStorage.
 const coats = { black: "mods/border-collie", brown: "mods/border-collie/brown" };
 const coatOrder = ["black", "brown", "both"];
 const size = 175;
@@ -105,6 +105,14 @@ export default class BorderCollie extends View {
     // Pat only from a still pose; in mid-transition a click only focuses the agent.
     const still = this.amount <= 0 ? "lie" : this.amount >= 1 ? this.pose : null;
     const pathFor = base => {
+      if (base === coats.brown) {
+        if (this.pose === "lie" || this.amount <= 0) {
+          const loop = [0, 1, 2, 3, 2, 1];
+          return `${base}/draft/lie/${loop[Math.floor(now / (frameMs * 2)) % loop.length]}.png`;
+        }
+        const frame = Math.min(3, Math.floor(this.amount * 4));
+        return `${base}/draft/${this.pose}/${frame}.png`;
+      }
       if (pat !== null && still) return `${base}/pat-${still}/${String(pat).padStart(3, "0")}.png`;
       if (this.pose === "lie" || this.amount <= 0) {
         const frame = Math.floor(now / frameMs) % 20;
@@ -128,7 +136,7 @@ export default class BorderCollie extends View {
       .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y, size }) => [
         image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
-        ...(still === null ? [] : [1, 2, 3].map(n =>
+        ...(still === null || base === coats.brown ? [] : [1, 2, 3].map(n =>
           image(`${base}/pat-${still}/00${n}.png`).absolute().left(x).top(y).w(size).h(size).opacity(0))),
       ])));
   }
