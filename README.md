@@ -1,6 +1,6 @@
 # Mac configuration
 
-This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabiner-Elements, and other tools. It also has scripts for services on the Mac mini.
+This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabiner-Elements, and other tools. 
 
 ## Set up a new MacBook
 
