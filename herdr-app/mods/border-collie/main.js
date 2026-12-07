@@ -122,8 +122,10 @@ export default class BorderCollie extends View {
       .when(needy !== null, el => el.cursor_pointer())
       // The agent is read again at click time: the list can change after render.
       .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
+      .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
+      // The title shows only under the pointer; its box stays, so the dog does not move.
       .child(div().h(46).flex().items_center().justify_center().text_size(20)
-        .child("border collai" + (this.coat === "both" ? "s" : "")))
+        .when(this.hovered === true, el => el.child("border collai" + (this.coat === "both" ? "s" : ""))))
       .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y }) => [
         image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
         // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
