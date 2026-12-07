@@ -9,5 +9,15 @@ brew "fzf"
 brew "ripgrep"
 brew "zoxide"
 
+tap "nikitabobko/tap"
+tap "sylvanfranklin/raymarch"
+
+brew "herdr"
+brew "sylvanfranklin/raymarch/raymarch-transcribe"
+
+cask "nikitabobko/tap/aerospace"
 cask "ghostty"
+cask "helium-browser"
 cask "karabiner-elements"
+cask "sylvanfranklin/raymarch/raymarch"
+cask "tailscale-app"
