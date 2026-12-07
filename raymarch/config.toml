@@ -21,7 +21,7 @@ expanded = true
 # Keep the root search text when the launcher closes.
 keep_query = true
 # Always listed last when text is typed, also when nothing matches.
-fallbacks = ["raymarch:self_modify", "dictionary:search", "menu_bar:search"]
+fallbacks = ["raymarch:self_modify", "raymarch:home_agent", "dictionary:search", "menu_bar:search"]
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
@@ -88,6 +88,7 @@ pick_color = "alt+p"
 "transcribe:history" = "alt+shift+t"
 "transcribe:paste_last" = "alt+shift+v"
 "pdf:open" = "shift+cmd+p"
+"menu_bar:search" = "alt+shift+i"
 
 [hotkeys.launcher]
 "raymarch:self_modify" = "cmd+s"
