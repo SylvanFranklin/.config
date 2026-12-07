@@ -45,6 +45,10 @@ glass = false
 show_icons = true
 placeholder = "search apps"
 
+# The app icon. The pictures are eye_light, eye_green and eye_dark; run make install after a change.
+[icon]
+style = "eye_dark"
+
 # Keys inside the launcher. Each action takes a list of combos.
 [keybinds]
 next = ["down", "ctrl+n", "tab"]
