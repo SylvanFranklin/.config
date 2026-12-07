@@ -133,6 +133,9 @@ enabled = true
 [extensions.menu_bar]
 enabled = true
 
+[extensions.wifi]
+enabled = true
+
 [extensions.transcribe]
 enabled = true
 sounds = false
