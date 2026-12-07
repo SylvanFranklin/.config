@@ -135,3 +135,4 @@ sounds = false
 settings = false
 keybinds = false
 self_modify_notify = false
+self_modify_mute = true
