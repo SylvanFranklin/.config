@@ -44,6 +44,7 @@
   ("⌥ A", "herdr → GHOSTTY"),
   ("⌥ W", "helium → HELIUM"),
   ("⌥ E", "finder → FINDER"),
+  ("⌥ F", "openpencil → OPENPENCIL"),
   ("⌥ G", "messages → MSG"),
   ("⌥ M", "mail → MAIL"),
   ("⌥ N", "anki → ANKI"),
