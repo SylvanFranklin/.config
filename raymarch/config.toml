@@ -126,6 +126,9 @@ enabled = false
 [extensions.natural_calc]
 enabled = true
 
+[extensions.menu_bar]
+enabled = true
+
 [extensions.transcribe]
 enabled = true
 sounds = false
