@@ -20,6 +20,8 @@ max_depth = 2
 expanded = true
 # Keep the root search text when the launcher closes.
 keep_query = true
+# Always listed last when text is typed, also when nothing matches.
+fallbacks = ["raymarch:self_modify", "dictionary:search", "menu_bar:search"]
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
