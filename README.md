@@ -25,7 +25,7 @@ This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabin
    brew bundle --file ~/.config/Brewfile
    ```
 
-   The Brewfile includes Ghostty, Karabiner-Elements, Neovim, tmux, Yazi, and common shell tools. Install other apps when you need them.
+   The Brewfile includes AeroSpace, Ghostty, Helium, Karabiner-Elements, Raymarch, Tailscale, the Herdr CLI, Neovim, tmux, Yazi, and common shell tools. If Homebrew refuses the Raymarch tap, run `brew trust sylvanfranklin/raymarch` first. Install other apps when you need them.
 
 4. Set up the shell. Back up any existing `~/.zshrc` before you change it. Add this line to `~/.zshrc`:
 
