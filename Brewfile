@@ -8,6 +8,7 @@ brew "fd"
 brew "fzf"
 brew "ripgrep"
 brew "zoxide"
+brew "zsh-syntax-highlighting"
 
 tap "nikitabobko/tap"
 tap "sylvanfranklin/raymarch"
