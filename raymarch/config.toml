@@ -44,6 +44,7 @@ corner_radius = 12
 glass = false
 show_icons = true
 placeholder = "search apps"
+eye = false
 
 # The app icon. The pictures are eye_light, eye_green and eye_dark; run make install after a change.
 [icon]
