@@ -57,6 +57,7 @@ previous = ["up", "ctrl+p", "shift+tab"]
 launch = ["return"]
 close = ["escape"]
 clear = ["escape"]
+back = ["escape"]
 
 [extensions.clipboard]
 placeholder = "Search clipboard…"
