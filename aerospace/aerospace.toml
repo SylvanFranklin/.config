@@ -12,7 +12,7 @@ default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 persistent-workspaces = [
     'GHOSTTY', 'HELIUM', 'FINDER', 'VESKTOP', 'MSG',
-    'FIGMA', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
+    'FIGMA', 'OPENPENCIL', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
     'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX', 'ISOCAST',
 ]
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
@@ -96,6 +96,7 @@ alt-shift-m = 'move-workspace-to-monitor --wrap-around next'
 
 # App launchers: open/focus apps on their home workspaces.
 # --repair also returns existing app windows to their home workspace.
+alt-f = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair OPENPENCIL net.dannote.open-pencil"'
 alt-a = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair GHOSTTY dev.herdr.app"'
 alt-w = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh HELIUM net.imput.helium"'
 alt-g = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MSG com.apple.MobileSMS"'
@@ -144,6 +145,10 @@ run = 'move-node-to-workspace MSG'
 [[on-window-detected]]
 if.app-id = 'com.figma.Desktop'
 run = 'move-node-to-workspace FIGMA'
+
+[[on-window-detected]]
+if.app-id = 'net.dannote.open-pencil'
+run = 'move-node-to-workspace OPENPENCIL'
 
 # Isocast runs with Hide Title Bar on, so AeroSpace floats it as a dialog; tile it.
 [[on-window-detected]]
