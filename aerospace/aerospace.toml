@@ -109,6 +109,7 @@ alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh 
 alt-n = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ANKI net.ankiweb.anki"'
 alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair REX com.superlogical.rex"'
 alt-s = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/music-home.sh"'
+alt-x = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair X com.apple.dt.Xcode"'
 alt-y = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair SIOYEK info.sioyek.sioyek"'
 alt-m = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MAIL com.apple.mail"'
 
@@ -165,6 +166,10 @@ run = 'move-node-to-workspace DAVINCI'
 
 [[on-window-detected]]
 if.app-id = 'com.microsoft.Excel'
+run = 'move-node-to-workspace X'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.dt.Xcode'
 run = 'move-node-to-workspace X'
 
 [[on-window-detected]]
