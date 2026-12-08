@@ -104,6 +104,10 @@ enabled = true
 enabled = true
 database = "~/Passwords.kdbx"
 
+[extensions.vault]
+enabled = true
+keepassxc_database = "~/Passwords.kdbx"
+
 [extensions.pdf]
 enabled = true
 paths = ["~/PDFs"]
