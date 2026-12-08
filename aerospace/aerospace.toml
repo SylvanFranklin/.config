@@ -173,6 +173,10 @@ if.app-id = 'com.apple.dt.Xcode'
 run = 'move-node-to-workspace X'
 
 [[on-window-detected]]
+if.app-id = 'com.apple.iphonesimulator'
+run = 'move-node-to-workspace X'
+
+[[on-window-detected]]
 if.app-id = 'com.apple.mail'
 run = 'move-node-to-workspace MAIL'
 
