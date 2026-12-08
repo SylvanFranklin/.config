@@ -1,44 +1,65 @@
-
+/* Black: Everforest colors on black, as rex/themes/Herdr Black. Menlo everywhere. */
 :root {
-  --font-primary: "JetBrainsMono", monospace;
-  --everforest-bg0: #232a2e;
-  --everforest-bg1: #2d353b;
+  --font-primary: Menlo, Monaco, monospace !important;
+  --font-display: Menlo, Monaco, monospace !important;
+  --font-headline: Menlo, Monaco, monospace !important;
+  --font-code: Menlo, Monaco, monospace !important;
+  --black: #000000;
   --everforest-bg2: #343f44;
-  --everforest-bg3: #3d484d;
-  --everforest-bg4: #475258;
-  --everforest-bg5: #4f585e;
   --everforest-bg-visual-yellow: #4d4c43;
   --everforest-fg: #d3c6aa;
-  --everforest-grey0: #7a8478;
   --everforest-grey1: #859289;
   --everforest-grey2: #9da9a0;
   --everforest-red: #e67e80;
-  --everforest-orange: #e69875;
   --everforest-yellow: #dbbc7f;
   --everforest-green: #a7c080;
   --everforest-aqua: #83c092;
   --everforest-blue: #7fbbb3;
-  --everforest-purple: #d699b6;
+}
 
-  --background-primary: rgba(35, 42, 46, 0.72) !important;
-  --background-secondary: rgba(45, 53, 59, 0.62) !important;
-  --background-secondary-alt: rgba(52, 63, 68, 0.58) !important;
-  --background-tertiary: rgba(35, 42, 46, 0.78) !important;
-  --background-floating: rgba(45, 53, 59, 0.86) !important;
-  --background-base-lowest: rgba(35, 42, 46, 0.72) !important;
-  --background-base-low: rgba(45, 53, 59, 0.64) !important;
-  --background-base-lower: rgba(45, 53, 59, 0.68) !important;
-  --background-base-medium: rgba(52, 63, 68, 0.72) !important;
-  --background-base-high: rgba(61, 72, 77, 0.80) !important;
-  --background-surface-high: rgba(61, 72, 77, 0.80) !important;
-  --background-surface-higher: rgba(71, 82, 88, 0.84) !important;
-  --bg-base-primary: rgba(35, 42, 46, 0.72) !important;
-  --bg-base-secondary: rgba(45, 53, 59, 0.64) !important;
-  --bg-base-tertiary: rgba(35, 42, 46, 0.78) !important;
-  --bg-surface-overlay: rgba(45, 53, 59, 0.86) !important;
+/* Discord sets its colors on the theme classes, so the same selectors must set them again. */
+:root,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.theme-light,
+.visual-refresh {
+  --background-primary: var(--black) !important;
+  --background-secondary: var(--black) !important;
+  --background-secondary-alt: var(--black) !important;
+  --background-tertiary: var(--black) !important;
+  --background-floating: var(--black) !important;
+  --background-base-lowest: var(--black) !important;
+  --background-base-lower: var(--black) !important;
+  --background-base-low: var(--black) !important;
+  --background-base-medium: var(--black) !important;
+  --background-base-high: var(--black) !important;
+  --background-surface-high: var(--black) !important;
+  --background-surface-higher: var(--black) !important;
+  --background-surface-highest: var(--black) !important;
+  --bg-base-primary: var(--black) !important;
+  --bg-base-secondary: var(--black) !important;
+  --bg-base-tertiary: var(--black) !important;
+  --bg-surface-overlay: var(--black) !important;
+  --bg-surface-raised: var(--black) !important;
+  --bg-overlay-floating: var(--black) !important;
+  --chat-background-default: var(--black) !important;
+  --modal-background: var(--black) !important;
+  --modal-footer-background: var(--black) !important;
+  --input-background: var(--black) !important;
+  --channeltextarea-background: var(--black) !important;
+  --border-subtle: var(--everforest-bg2) !important;
+  --border-faint: var(--everforest-bg2) !important;
+  --border-normal: var(--everforest-bg2) !important;
   --text-normal: var(--everforest-fg) !important;
+  --text-default: var(--everforest-fg) !important;
+  --text-primary: var(--everforest-fg) !important;
+  --text-secondary: var(--everforest-grey2) !important;
   --text-muted: var(--everforest-grey1) !important;
   --text-link: var(--everforest-blue) !important;
+  --header-primary: var(--everforest-fg) !important;
+  --header-secondary: var(--everforest-grey2) !important;
+  --channels-default: var(--everforest-grey1) !important;
   --interactive-normal: var(--everforest-grey2) !important;
   --interactive-hover: var(--everforest-fg) !important;
   --interactive-active: var(--everforest-green) !important;
@@ -54,7 +75,20 @@ body,
 [class*="appMount"],
 [class*="app_"],
 [class*="bg_"] {
-  background: transparent !important;
+  background: var(--black) !important;
+}
+
+/* Text that does not use the font variables. */
+body,
+button,
+input,
+textarea,
+code,
+[class*="markup_"],
+[class*="title_"],
+[class*="name_"],
+[class*="username_"] {
+  font-family: Menlo, Monaco, monospace !important;
 }
 
 [class*="layer_"],
@@ -94,7 +128,7 @@ body,
 [class*="botTag_"],
 [class*="numberBadge_"] {
   background-color: var(--everforest-green) !important;
-  color: var(--everforest-bg0) !important;
+  color: var(--black) !important;
 }
 
 /* /* Hide server list (command k is your friend) */ */
