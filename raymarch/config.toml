@@ -21,7 +21,7 @@ expanded = true
 # Keep the root search text when the launcher closes.
 keep_query = true
 # Always listed last when text is typed, also when nothing matches.
-fallbacks = ["raymarch:self_modify", "raymarch:home_agent", "dictionary:search", "menu_bar:search"]
+fallbacks = ["raymarch:self_modify", "raymarch:home_agent", "dictionary:search", "menu_bar:search", "system_settings:search"]
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
@@ -131,6 +131,7 @@ enabled = true
 
 [extensions.system_settings]
 enabled = true
+in_search = false
 
 [extensions.natural_calc]
 enabled = true
