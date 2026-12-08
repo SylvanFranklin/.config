@@ -156,8 +156,8 @@ rex.action{
     rex.client.queue("client.setting.interface.tabs.count", { value = 0 })
     rex.client.queue("client.setting.interface.tabs.color", { value = "always" })
     rex.client.queue("client.setting.interface.tabs.shell_icon_theme", { value = "theme" })
-    -- Herdr's sidebar: small text, like its 13px list at 0.9 zoom.
-    rex.client.queue("client.setting.interface.window.sidebar_text_size", { value = 11 })
+    -- Match Herdr's sidebar at its current 1.0 zoom.
+    rex.client.queue("client.setting.interface.window.sidebar_text_size", { value = 13 })
     rex.client.queue("client.setting.interface.window.window_width", { value = true })
     rex.client.queue("client.setting.interface.appearance.glass", { value = false })
     rex.client.queue("client.setting.interface.animation.style", { value = "off" })
