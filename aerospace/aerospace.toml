@@ -102,7 +102,7 @@ alt-w = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh 
 alt-g = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair MSG com.apple.MobileSMS"'
 cmd-alt-ctrl-shift-f = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FIGMA com.figma.Desktop"'
 cmd-alt-ctrl-shift-x = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair X com.microsoft.Excel"'
-cmd-alt-ctrl-shift-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.wonderassembly.Editroom"'
+cmd-alt-ctrl-shift-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.blackmagic-design.DaVinciResolveLite"'
 cmd-alt-ctrl-shift-o = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ISOCAST dev.isocast.release"'
 cmd-alt-ctrl-shift-d = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair VESKTOP dev.vencord.vesktop"'
 alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FINDER com.apple.finder"'
@@ -161,10 +161,6 @@ run = 'move-node-to-workspace DAVINCI'
 
 [[on-window-detected]]
 if.app-id = 'com.blackmagic-design.DaVinciResolveLite'
-run = 'move-node-to-workspace DAVINCI'
-
-[[on-window-detected]]
-if.app-id = 'com.wonderassembly.Editroom'
 run = 'move-node-to-workspace DAVINCI'
 
 [[on-window-detected]]
