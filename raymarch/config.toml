@@ -89,7 +89,7 @@ pick_color = "alt+p"
 "transcribe:paste_last" = "alt+shift+v"
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
-"downloads:show_last" = "cmd+alt+d"
+"downloads:show_last" = "alt+shift+d"
 
 [hotkeys.launcher]
 "raymarch:self_modify" = "cmd+s"
@@ -105,7 +105,7 @@ enabled = true
 enabled = true
 database = "~/Passwords.kdbx"
 
-[extensions.vault]
+[extensions.passwords]
 enabled = true
 keepassxc_database = "~/Passwords.kdbx"
 
