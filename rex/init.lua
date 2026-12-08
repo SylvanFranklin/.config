@@ -153,7 +153,7 @@ rex.action{
     rex.client.queue("client.setting.interface.toolbar.layout", { value = "above" })
     rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "always_show" })
     rex.client.queue("client.setting.interface.tab_behavior.fill", { value = false })
-    rex.client.queue("client.setting.interface.tabs.count", { value = 0 })
+    rex.client.queue("client.setting.interface.tabs.count", { value = 1 })
     rex.client.queue("client.setting.interface.tabs.color", { value = "always" })
     rex.client.queue("client.setting.interface.tabs.shell_icon_theme", { value = "theme" })
     -- Match Herdr's sidebar at its current 1.0 zoom.
