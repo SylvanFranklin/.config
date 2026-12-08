@@ -58,7 +58,6 @@ vim.pack.add({
 	{ src = "https://github.com/neovim/nvim-lspconfig" },
 	{ src = "https://github.com/mason-org/mason.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip" },
-	{ src = "https://github.com/LinArcX/telescope-env.nvim" },
 	{ src = "https://github.com/mfussenegger/nvim-dap" },
 	{ src = "https://github.com/rcarriga/nvim-dap-ui" },
 	{ src = "https://github.com/theHamsta/nvim-dap-virtual-text" },
@@ -233,7 +232,6 @@ telescope.load_extension("ui-select")
 
 require("actions-preview").setup {
 	backend = { "telescope" },
-	extensions = { "env" },
 	telescope = vim.tbl_extend(
 		"force",
 		require("telescope.themes").get_dropdown(), {}
@@ -450,7 +448,6 @@ map({ "n" }, "<leader>ss", builtin.current_buffer_fuzzy_find)
 map({ "n" }, "<leader>st", builtin.builtin)
 -- map({ "n" }, "<leader>sc", builtin.git_bcommits)
 map({ "n" }, "<leader>sk", builtin.keymaps)
-map({ "n" }, "<leader>se", "<cmd>Telescope env<cr>")
 map({ "n" }, "<leader>sa", require("actions-preview").code_actions)
 map({ "n" }, "<M-n>", "<cmd>resize +2<CR>")
 map({ "n" }, "<M-e>", "<cmd>resize -2<CR>")
