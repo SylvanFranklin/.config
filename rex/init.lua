@@ -230,7 +230,7 @@ rex.bind("shift+cmd+e", "split_program_right", { argv = { "codex", "--no-alt-scr
 rex.bind("shift+cmd+v", "open_program_tab", { argv = { "nvim" }, here = true })
 rex.bind("alt+cmd+]", "session.next")
 rex.bind("alt+cmd+[", "session.previous")
-rex.bind("cmd+p", "open_program_tab", { argv = { "bash", HOME .. "/.config/scripts/open-pdf.sh" }, label = "pdf" })
+rex.bind("cmd+p", "open_program_tab", { argv = { "pi" } })
 rex.bind("shift+cmd+y", "open_program_tab", { argv = { "yazi" }, label = "yazi", here = true })
 rex.bind("cmd+d", "go_folder", { path = "~/.config" })
 -- Sessionizer (tmux prefix+f / Herdr cmd+f): skim picker in a new tab, sessions via the rex CLI.
