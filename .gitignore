@@ -56,3 +56,6 @@ mole
 /herdr-app/*.error
 /herdr-app/*.sock
 /opencode
+# herdr runtime state: sockets, logs, sessions
+herdr/*
+!herdr/config.toml
