@@ -160,6 +160,6 @@ keybinds = false
 self_modify_notify = false
 self_modify_mute = true
 
-# uninstall:app removes an app and what it left in ~/Library.
+# Uninstall in an app's actions (cmd+k, or cmd+x on the app) removes it and what it left in ~/Library.
 [extensions.uninstall]
 enabled = true
