@@ -132,6 +132,7 @@ enabled = true
 [extensions.system_settings]
 enabled = true
 in_search = false
+symbols = false
 
 [extensions.natural_calc]
 enabled = true
