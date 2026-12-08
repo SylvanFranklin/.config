@@ -64,6 +64,7 @@ export default class Workflow extends View {
       else if (c === "typst") run("tab.new", { name: "typst", argv: ["bash", home() + "/.config/scripts/typst-preview-picker.sh", focused()?.cwd || home()] });
       else if (c === "links") run("tab.new", { argv: ["bash", home() + "/.config/scripts/links-picker.sh"] });
       else if (c === "pdf") run("tab.new", { name: "pdf", argv: ["bash", home() + "/.config/scripts/open-pdf.sh"] });
+      else if (c === "pi") run("tab.new", { name: "pi", argv: ["pi"], folder: focused()?.cwd || undefined });
       cx.notify();
     }});
   }

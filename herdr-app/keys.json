@@ -38,7 +38,7 @@
     "cmd-[": "agent.prev",
     "cmd-shift-l": "layout.switch",
     "cmd-n": "spaces-agents.next",
-    "cmd-p": "workflow.pdf",
+    "cmd-p": "workflow.pi",
     "cmd-y": "border-collie.go",
     "cmd-shift-y": "workflow.yazi",
     "cmd-shift-p": "app.palette",
