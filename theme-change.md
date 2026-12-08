@@ -121,7 +121,9 @@ Update the `:root` block first:
 - `--everforest-*` variables are the local palette.
 - Discord variables like `--background-primary`, `--text-normal`, `--brand-500`, and `--status-*` map the palette into Discord.
 
-Transparency is handled with `rgba(...)` background variables and broad selectors that set major Discord layout containers to `transparent`. If Discord updates and opaque panels come back, inspect the new class and add one narrowly scoped selector near the existing transparency block.
+The stylesheet is now black: Everforest text and accent colors on `#000000`, as `rex/themes/Herdr Black`, with Menlo for all text. The background variables are all `var(--black)`, and the major layout containers are `transparent` so the black body shows through. If Discord updates and grey panels come back, inspect the new class and add one narrowly scoped selector near that block.
+
+Install: link the file into `~/Library/Application Support/vesktop/themes/` and add its name to `enabledThemes` in `settings/settings.json` there, with Vesktop closed.
 
 ## Recommended Theme Change Workflow
 
