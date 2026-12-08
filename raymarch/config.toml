@@ -60,6 +60,7 @@ launch = ["return"]
 close = ["escape"]
 clear = ["escape"]
 back = ["escape"]
+close_agent = ["ctrl+c"]   # on an agent or in its terminal preview: close its pane, which stops the agent
 
 [extensions.clipboard]
 placeholder = "Search clipboard…"
