@@ -130,7 +130,7 @@ enabled = true
 enabled = true
 
 [extensions.system_settings]
-enabled = false
+enabled = true
 
 [extensions.natural_calc]
 enabled = true
