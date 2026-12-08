@@ -89,6 +89,7 @@ pick_color = "alt+p"
 "transcribe:paste_last" = "alt+shift+v"
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
+"downloads:show_last" = "cmd+alt+d"
 
 [hotkeys.launcher]
 "raymarch:self_modify" = "cmd+s"
@@ -147,6 +148,9 @@ sounds = false
 
 # Finds apps and commands by what they are, with EmbeddingGemma 2 in oMLX on this Mac.
 [extensions.semantic]
+enabled = true
+
+[extensions.downloads]
 enabled = true
 
 [extensions.raymarch]
