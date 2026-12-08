@@ -145,6 +145,10 @@ enabled = true
 sounds = false
 # vocabulary = ["StormySeas", "Typst", "Herdr", "Svelte", "Talthybius", "Sioyek"]
 
+# Finds apps and commands by what they are, with EmbeddingGemma 2 in oMLX on this Mac.
+[extensions.semantic]
+enabled = true
+
 [extensions.raymarch]
 settings = false
 keybinds = false
