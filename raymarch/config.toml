@@ -34,7 +34,7 @@ row_height = 34
 padding = 8
 font = "Menlo"       # empty = system font
 font_size = 16
-background = "#000000"
+background = "#ffffff"
 foreground = "#d3c6aa"
 dimmed = "#859289"
 accent = "#a7c080"   # UI accents: running apps' kind, highlighted messages
