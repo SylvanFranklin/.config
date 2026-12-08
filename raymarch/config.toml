@@ -50,7 +50,7 @@ eye = false
 
 # The app icon. The pictures are eye_light, eye_green and eye_dark; run make install after a change.
 [icon]
-style = "eye_dark"
+style = "eye_green"
 
 # Keys inside the launcher. Each action takes a list of combos.
 [keybinds]
@@ -81,7 +81,7 @@ pick_color = "alt+p"
 "screenshot:ocr" = "alt+o"
 "spotify:play_pause" = "alt+shift+p"
 
-"keepassxc:search" = "shift+cmd+k"
+"passwords:search" = "shift+cmd+k"
 "screenshot:area" = "alt+c"
 "transcribe:record" = "f5"
 "transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
@@ -102,7 +102,7 @@ Tailscale = "ctrl+alt+shift+cmd+t"
 enabled = true
 
 [extensions.keepassxc]
-enabled = true
+enabled = false
 database = "~/Passwords.kdbx"
 
 [extensions.passwords]
