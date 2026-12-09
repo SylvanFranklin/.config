@@ -88,6 +88,7 @@ pick_color = "alt+p"
 "transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
 "transcribe:history" = "alt+shift+t"
 "transcribe:paste_last" = "alt+shift+v"
+"clipboard:typewrite" = "ctrl+alt+shift+cmd+v"   # hyper+v
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
