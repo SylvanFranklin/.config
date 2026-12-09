@@ -166,3 +166,6 @@ self_modify_mute = true
 # Uninstall in an app's actions (cmd+k, or cmd+x on the app) removes it and what it left in ~/Library.
 [extensions.uninstall]
 enabled = true
+
+[extensions.dictionary]
+reverse = true
