@@ -38,7 +38,7 @@ font_size = 16
 background = "#000000"
 foreground = "#d3c6aa"
 dimmed = "#859289"
-accent = "#AFB7F7"   # UI accents: running apps' kind, highlighted messages
+accent = "#73A8E5"   # UI accents: running apps' kind, highlighted messages
 symbols = ""         # command symbols; empty = accent
 selection = "#4d4c43"
 border = "#343f44"
