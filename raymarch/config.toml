@@ -22,7 +22,7 @@ expanded = true
 # Keep the root search text when the launcher closes.
 keep_query = true
 # Always listed last when text is typed, also when nothing matches.
-fallbacks = ["raymarch:self_modify", "raymarch:home_agent", "dictionary:search", "menu_bar:search", "system_settings:search"]
+fallbacks = ["raymarch:self_modify", "raymarch:home_agent", "dictionary:search", "menu_bar:search", "system_settings:search", "ask:question"]
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
@@ -155,6 +155,10 @@ sounds = false
 [extensions.semantic]
 enabled = true
 
+# Ask Qwen in oMLX a question: ask:question.
+[extensions.ask]
+enabled = true
+
 [extensions.downloads]
 enabled = true
 
@@ -170,3 +174,6 @@ enabled = true
 
 [extensions.dictionary]
 reverse = true
+
+[aliases.commands]
+"dictionary:search" = "dw"
