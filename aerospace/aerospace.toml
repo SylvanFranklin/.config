@@ -14,6 +14,7 @@ persistent-workspaces = [
     'GHOSTTY', 'HELIUM', 'FINDER', 'VESKTOP', 'MSG',
     'FIGMA', 'OPENPENCIL', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
     'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX', 'ISOCAST',
+    'DIFFUSIONBEAR', 'SAFARI', 'STEAM',
 ]
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
@@ -134,6 +135,18 @@ run = 'move-node-to-workspace GHOSTTY'
 [[on-window-detected]]
 if.app-id = 'net.imput.helium'
 run = 'move-node-to-workspace HELIUM'
+
+[[on-window-detected]]
+if.app-id = 'com.ouinchewinch.diffusionbear'
+run = 'move-node-to-workspace DIFFUSIONBEAR'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.Safari'
+run = 'move-node-to-workspace SAFARI'
+
+[[on-window-detected]]
+if.app-id = 'com.valvesoftware.steam'
+run = 'move-node-to-workspace STEAM'
 
 [[on-window-detected]]
 if.app-id = 'dev.vencord.vesktop'
