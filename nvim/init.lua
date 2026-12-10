@@ -68,9 +68,12 @@ vim.pack.add({
 
 
 local custom_tinymist = vim.fn.expand("~/tinymist-preview-custom/target/release/tinymist")
+local installed_tinymist = vim.fn.exepath("tinymist")
 require("typst-preview").setup({
 	dependencies_bin = {
-		tinymist = vim.fn.executable(custom_tinymist) == 1 and custom_tinymist or nil,
+		tinymist = vim.fn.executable(custom_tinymist) == 1 and custom_tinymist
+			or installed_tinymist ~= "" and installed_tinymist
+			or nil,
 	},
 	-- Use the repository as the Typst root, so that imports above the file's directory work.
 	get_root = function(path)
