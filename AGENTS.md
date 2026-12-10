@@ -2,6 +2,9 @@
 
 When you change a global hotkey, update KEYS.typ.
 
+On a new clone, set the herdr zoom filter (`.gitattributes`):
+`git config filter.herdr-zoom.clean "jq 'del(.zoom)'"; git config filter.herdr-zoom.smudge cat`
+
 ## Clean tree
 
 - Before you stop, `git status --short` must be empty.
