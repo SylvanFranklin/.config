@@ -48,7 +48,6 @@
   ("⌥ G", "messages → MSG"),
   ("⌥ M", "mail → MAIL"),
   ("⌥ N", "anki → ANKI"),
-  ("⌥ R", "sioyek → SIOYEK"),
   ("⌥ S", "music → MUSIC"),
   ("⌥ X", "xcode → X"),
   ("⌥ Y", "raycast ai chat → RAYCASTAI"),
