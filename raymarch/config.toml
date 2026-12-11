@@ -103,6 +103,9 @@ Tailscale = "ctrl+alt+shift+cmd+t"
 [extensions.spotify]
 enabled = true
 
+[extensions.steam]
+enabled = true
+
 [extensions.keepassxc]
 enabled = false
 database = "~/Passwords.kdbx"
@@ -177,3 +180,8 @@ reverse = true
 [aliases.commands]
 "dictionary:search" = "dw"
 "ai:ask" = "chat"
+"macos:sleep" = "zz"
+
+[buried]
+apps = ["Blackmagic Remote Monitor", "Blackmagic RAW Player", "Blackmagic RAW Speed Test", "Blackmagic Proxy Generator Lite"]
+commands = []
