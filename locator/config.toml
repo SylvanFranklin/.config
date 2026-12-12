@@ -8,6 +8,9 @@ accent = "#FFFFFF"
 no_headlights = true
 hide_scrollbars = true
 hide_sidebar_toggle = true
+hide_history_buttons = true
 
 [shortcuts]
 toggle_sidebar = "cmd+shift+s"
+back = "H"
+forward = "L"
