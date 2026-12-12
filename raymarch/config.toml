@@ -120,7 +120,7 @@ paths = ["~/PDFs"]
 app = "sioyek"
 
 [extensions.files]
-enabled = false
+enabled = true
 
 [extensions.rex]
 enabled = true
