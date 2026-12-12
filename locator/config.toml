@@ -6,3 +6,6 @@ background = "#000000"
 alternate_row = "#101010"
 accent = "#FFFFFF"
 no_headlights = true
+
+[shortcuts]
+toggle_sidebar = "cmd+shift+s"
