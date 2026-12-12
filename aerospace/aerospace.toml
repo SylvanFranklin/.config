@@ -11,7 +11,7 @@ accordion-padding = 0
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 persistent-workspaces = [
-    'GHOSTTY', 'HELIUM', 'FINDER', 'VESKTOP', 'MSG',
+    'GHOSTTY', 'HELIUM', 'LOCATOR', 'VESKTOP', 'MSG',
     'FIGMA', 'OPENPENCIL', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
     'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX', 'ISOCAST',
     'DIFFUSIONBEAR', 'SAFARI', 'STEAM',
@@ -63,7 +63,7 @@ alt-cmd-l = 'resize width +60'
 # Workspace navigation: number keys go to named workspaces
 alt-1 = 'workspace GHOSTTY'
 alt-2 = 'workspace HELIUM'
-alt-3 = 'workspace FINDER'
+alt-3 = 'workspace LOCATOR'
 alt-4 = 'workspace VESKTOP'
 alt-5 = 'workspace MSG'
 alt-6 = 'workspace FIGMA'
@@ -77,7 +77,7 @@ alt-k = 'workspace ANKI'
 # Send window to workspace
 alt-shift-1 = 'move-node-to-workspace GHOSTTY'
 alt-shift-2 = 'move-node-to-workspace HELIUM'
-alt-shift-3 = 'move-node-to-workspace FINDER'
+alt-shift-3 = 'move-node-to-workspace LOCATOR'
 alt-shift-4 = 'move-node-to-workspace VESKTOP'
 alt-shift-5 = 'move-node-to-workspace MSG'
 alt-shift-6 = 'move-node-to-workspace FIGMA'
@@ -106,7 +106,7 @@ cmd-alt-ctrl-shift-x = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aer
 alt-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.blackmagic-design.DaVinciResolve"'
 cmd-alt-ctrl-shift-o = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ISOCAST dev.isocast.release"'
 cmd-alt-ctrl-shift-d = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair VESKTOP dev.vencord.vesktop"'
-alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FINDER com.apple.finder"'
+alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair LOCATOR local.locator.Locator app:$HOME/Applications/Locator.app"'
 alt-n = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ANKI net.ankiweb.anki"'
 alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair REX com.superlogical.rex"'
 alt-s = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/music-home.sh"'
@@ -205,8 +205,8 @@ if.app-id = 'me.proton.pass.electron'
 run = 'move-node-to-workspace PROTONPASS'
 
 [[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = 'move-node-to-workspace FINDER'
+if.app-id = 'local.locator.Locator'
+run = 'move-node-to-workspace LOCATOR'
 
 [[on-window-detected]]
 if.app-id = 'net.ankiweb.anki'
