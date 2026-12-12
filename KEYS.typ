@@ -43,7 +43,8 @@
 #section("aerospace · apps", (
   ("⌥ A", "herdr → GHOSTTY"),
   ("⌥ W", "helium → HELIUM"),
-  ("⌥ E", "locator → LOCATOR"),
+  ("⌥ E", "finder → FINDER"),
+  ("⌥ L", "locator → LOCATOR"),
   ("⌥ F", "openpencil → OPENPENCIL"),
   ("⌥ G", "messages → MSG"),
   ("⌥ M", "mail → MAIL"),

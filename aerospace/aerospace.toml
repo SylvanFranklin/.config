@@ -11,7 +11,7 @@ accordion-padding = 0
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 persistent-workspaces = [
-    'GHOSTTY', 'HELIUM', 'LOCATOR', 'VESKTOP', 'MSG',
+    'GHOSTTY', 'HELIUM', 'LOCATOR', 'FINDER', 'VESKTOP', 'MSG',
     'FIGMA', 'OPENPENCIL', 'PROTONPASS', 'ANKI', 'SIOYEK', 'DAVINCI',
     'MAIL', 'MUSIC', 'RAYCASTAI', 'AGENTHARNESS', 'OBSIDIAN', 'X', 'REX', 'ISOCAST',
     'DIFFUSIONBEAR', 'SAFARI', 'STEAM',
@@ -106,7 +106,8 @@ cmd-alt-ctrl-shift-x = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aer
 alt-v = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair DAVINCI com.blackmagic-design.DaVinciResolve"'
 cmd-alt-ctrl-shift-o = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ISOCAST dev.isocast.release"'
 cmd-alt-ctrl-shift-d = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair VESKTOP dev.vencord.vesktop"'
-alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair LOCATOR local.locator.Locator app:$HOME/Applications/Locator.app"'
+alt-l = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair LOCATOR local.locator.Locator app:$HOME/Applications/Locator.app"'
+alt-e = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair FINDER com.apple.finder"'
 alt-n = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair ANKI net.ankiweb.anki"'
 alt-r = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/aerospace-home.sh --repair REX com.superlogical.rex"'
 alt-s = 'exec-and-forget /bin/bash -lc "$HOME/.config/scripts/music-home.sh"'
@@ -245,3 +246,7 @@ run = 'move-node-to-workspace RAYCASTAI'
 [[on-window-detected]]
 if.app-id = 'com.superlogical.rex'
 run = ['layout tiling', 'move-node-to-workspace REX']
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = 'move-node-to-workspace FINDER'
