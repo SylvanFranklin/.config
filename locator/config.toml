@@ -2,5 +2,7 @@
 font = "Menlo"
 font_size = 16
 color_scheme = "dark"
+background = "#000000"
+alternate_row = "#101010"
 accent = "#FFFFFF"
 no_headlights = true
