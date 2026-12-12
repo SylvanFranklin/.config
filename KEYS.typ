@@ -43,7 +43,7 @@
 #section("aerospace · apps", (
   ("⌥ A", "herdr → GHOSTTY"),
   ("⌥ W", "helium → HELIUM"),
-  ("⌥ E", "finder → FINDER"),
+  ("⌥ E", "locator → LOCATOR"),
   ("⌥ F", "openpencil → OPENPENCIL"),
   ("⌥ G", "messages → MSG"),
   ("⌥ M", "mail → MAIL"),
@@ -65,7 +65,7 @@
   ("⌥ ⇧ C", "move window → AGENTHARNESS"),
   ("⌥ ⇧ S", "move window → MUSIC"),
   ("⌥ ⇧ Y", "move window → RAYCASTAI"),
-), note: "1 GHOSTTY 2 HELIUM 3 FINDER 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 SIOYEK 0 DAVINCI")
+), note: "1 GHOSTTY 2 HELIUM 3 LOCATOR 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 SIOYEK 0 DAVINCI")
 
 #section("aerospace · windows", (
   ("⌥ J / ⌥ ↑", "focus down / up"),
