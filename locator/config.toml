@@ -1,2 +1,6 @@
 [appearance]
+font = "Menlo"
+font_size = 16
+color_scheme = "dark"
+accent = "#FFFFFF"
 no_headlights = true
