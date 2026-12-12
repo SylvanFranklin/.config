@@ -12,8 +12,7 @@ hide_history_buttons = true
 hide_view_picker = true
 
 [shortcuts]
-grid_view = "cmd+g"
-list_view = "cmd+l"
+toggle_list_grid = "cmd+l"
 toggle_sidebar = "cmd+shift+s"
 back = "H"
 forward = "L"
