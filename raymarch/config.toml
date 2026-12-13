@@ -116,7 +116,7 @@ keepassxc_database = "~/Passwords.kdbx"
 
 [extensions.pdf]
 enabled = true
-paths = ["~/PDFs"]
+paths = ["~/PDFs", "~/Downloads"]
 app = "sioyek"
 
 [extensions.files]
