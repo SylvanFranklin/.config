@@ -23,6 +23,16 @@ const coats = { black: "mods/border-collie", brown: "mods/border-collie/brown" }
 const coatOrder = ["black", "brown", "both"];
 const size = 175;
 const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
+// Approximate the seated silhouette in the 400px source, excluding transparent
+// margins. Keep the target fixed while the paw moves.
+/** @param {number} x @param {number} y */
+function overCollie(x, y) {
+  if (y < 30 || y > 384) return false;
+  if (y < 145) return x >= 123 && x <= 242;
+  if (y < 260) return x >= 125 - (y - 145) / 3 && x <= 234;
+  return x >= (y < 320 ? 67 : 30) && x <= 222;
+}
+
 function patFrame(t) {
   if (t < patFrameMs) return 1;
   if (t < 2 * patFrameMs) return 2;
@@ -105,6 +115,7 @@ export default class BorderCollie extends View {
     const still = this.amount <= 0 ? "lie" : this.amount >= 1 ? this.pose : null;
     const pathFor = base => {
       if (pat !== null && still) return `${base}/pat-${still}/${String(pat).padStart(3, "0")}.png`;
+      if (still === "sit" && this.hovered === base) return `${base}/paw.png`;
       if (this.pose === "lie" || this.amount <= 0) {
         const frame = Math.floor(now / frameMs) % 20;
         return `${base}/alert-rest/${String(frame).padStart(3, "0")}.png`;
@@ -118,15 +129,32 @@ export default class BorderCollie extends View {
       : [{ base: coats[this.coat], x: 0, y: 0 }];
     const w = size + Math.max(...dogs.map(d => d.x)), h = size + Math.max(...dogs.map(d => d.y));
     const needy = neediestAgent();
+    const frontFirst = [...dogs].reverse();
     return v_flex().id("border-collie").size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
       // The agent is read again at click time: the list can change after render.
       .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
-      .child(div().relative().w(w).h(h).children(dogs.flatMap(({ base, x, y }) => [
-        image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
-        // Keep this pose's pat frames loaded, so the first pat doesn't flash blank.
-        ...(still === null ? [] : [1, 2, 3].map(n =>
-          image(`${base}/pat-${still}/00${n}.png`).absolute().left(x).top(y).w(size).h(size).opacity(0))),
-      ])));
+      .child(div().id("collie-pair").relative().w(w).h(h)
+        .on_mouse_move(({ local_position: point }, cx) => {
+          const dog = frontFirst.find(({ x, y }) =>
+            overCollie((point.x - x) * 400 / size, (point.y - y) * 400 / size));
+          if (this.hovered === dog?.base) return;
+          this.hovered = dog?.base;
+          cx.notify();
+        })
+        .on_hover((inside, cx) => {
+          if (inside || !this.hovered) return;
+          this.hovered = undefined;
+          cx.notify();
+        })
+        .children(dogs.flatMap(({ base, x, y }) => {
+          // Preload the still pose's reactions so the first hover or pat won't flash.
+          const preload = still ? [1, 2, 3].map(n => `${base}/pat-${still}/00${n}.png`) : [];
+          if (still === "sit") preload.push(`${base}/paw.png`);
+          return [
+            image(pathFor(base)).absolute().left(x).top(y).w(size).h(size),
+            ...preload.map(path => image(path).absolute().left(x).top(y).w(size).h(size).opacity(0)),
+          ];
+        })));
   }
 }
