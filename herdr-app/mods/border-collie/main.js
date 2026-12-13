@@ -25,7 +25,7 @@ const size = 175;
 const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
 
 // The frames ease in and out. Play them in reverse when the pointer leaves.
-const pawFrameMs = 32;
+const pawFrameMs = 10;
 const pawFrames = [
   ...Array.from({ length: 11 }, (_, i) => `paw/${String(i + 1).padStart(3, "0")}.png`),
   "paw.png",
