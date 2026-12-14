@@ -56,6 +56,10 @@ export default class Workflow extends View {
         }
       }
       else if (c === "reopen-tab") reopenTab();
+      else if (c === "last-space") {
+        // Like tmux switch-client -l: go back to the space shown before this one.
+        if (this.lastSpace && spaces().some(s => s.id === this.lastSpace)) run("space.select", { id: this.lastSpace });
+      }
       else if (c === "settle") { const tab = focused()?.tab; if (tab) run("tab.settle", { id: tab }); }
       else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"] });
       else if (c === "codex-split") run("pane.split", { direction: "right", argv: ["codex", "--no-alt-screen"] });
@@ -143,5 +147,13 @@ export default class Workflow extends View {
     try { await exec("/bin/rm", ["--", picker.path, ...(picker.listPath ? [picker.listPath] : [])]); } catch {}
   }
 
-  render() { return div().h(1); }
+  render() {
+    // Remember the space shown before the current one, for last-space.
+    const active = spaces().find(s => s.active)?.id;
+    if (active && active !== this.currentSpace) {
+      if (this.currentSpace) this.lastSpace = this.currentSpace;
+      this.currentSpace = active;
+    }
+    return div().h(1);
+  }
 }

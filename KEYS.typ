@@ -106,6 +106,7 @@
   ("⌘ G", "open lazygit"),
   ("⌘ ⇧ G", "open github"),
   ("⌘ H", "open home space"),
+  ("⌘ L", "go to last space"),
   ("⌘ M", "hide tab"),
   ("⌘ P", "pi tab"),
 ), file: "herdr-app/keys.json")
