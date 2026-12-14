@@ -78,7 +78,7 @@
     "cmd-ctrl-alt-shift-7": "agent.select:7",
     "cmd-ctrl-alt-shift-8": "agent.select:8",
     "cmd-ctrl-alt-shift-9": "agent.select:9",
-    "cmd-l": "workflow.next-pane"
+    "cmd-l": "workflow.last-space"
   },
   "terminal": {
     "cmd-c": "terminal.copy",
