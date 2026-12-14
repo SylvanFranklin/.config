@@ -176,9 +176,6 @@ self_modify_mute = true
 [extensions.uninstall]
 enabled = true
 
-[extensions.dictionary]
-reverse = true
-
 [aliases.commands]
 "dictionary:search" = "dw"
 "ai:ask" = "chat"
