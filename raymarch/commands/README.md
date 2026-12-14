@@ -1,0 +1,27 @@
+# Personal Raymarch commands
+
+Use Lua 5.4 or newer and a Raymarch build with the `items` and `search` output modes.
+Remove a top-level Lua file to drop that command.
+
+## Media links
+
+`piracy.lua` reads `lib/piracy.local.tsv`. This file is local to each machine and
+ignored by Git. Each line holds a display title, a tab and an HTTP or HTTPS URL.
+The launcher filters locally and opens the selected URL in the default browser.
+
+## Reverse dictionary
+
+`reverse_dictionary.lua` passes a description to the helper in `lib/reverse`.
+The first search compiles it using the Xcode command line tools. The helper uses
+the macOS dictionary, Accelerate, and a local OpenAI-compatible embeddings server.
+See `WordIndexer.Settings` for the endpoint, model, vector width and word list.
+
+The helper reuses the existing `~/Library/Caches/dev.raymarch.Raymarch/words.index`.
+A missing or incompatible index is rebuilt on demand, which can take several minutes.
+To test without opening the launcher, run this from the commands folder.
+
+```sh
+RAYMARCH_QUERY='fear of small spaces' sh lib/reverse/run.sh
+```
+
+The output is a JSON array with titles, part-of-speech labels and definitions.
