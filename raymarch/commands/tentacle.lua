@@ -1,5 +1,5 @@
 --[[raymarch
-name = "Toggle Cursor Tentacle"
+name = "cursor:tentacle_toggle"
 symbol = "cursorarrow.rays"
 output = "silent"
 ]]
