@@ -562,7 +562,7 @@ export default class Spaces extends View {
       .flex_none()
       .justify_center()
       .rounded(8)
-      .when(on, (el) => el.bg(t.selected))
+      .when(on, (el) => el.bg(t.raised).child(div().absolute().left(0).top(6).bottom(6).w(3).rounded(2).bg(t.accent)))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
       .when(this.pressed === w.id && this.over !== w.id, (el) => el.opacity(0.5))
       .when(this.pressed !== null && this.over === w.id && this.pressed !== w.id, (el) => el.child(
@@ -596,9 +596,11 @@ export default class Spaces extends View {
       .on_mouse_down("right", () => this.menu(w))
       .child(
         h_flex()
-          .gap(9)
+          .gap(6)
           .items_center()
-          .child(div().flex_1().min_w(0).text_color(t.foreground).when(on, el => el.font_bold()).tooltip(path).child(path)),
+          // The shown space gets an accent arrow; others keep its width so names stay aligned.
+          .child(div().w(12).flex_none().text_size(13).text_color(t.accent).child(on ? "▶" : ""))
+          .child(div().flex_1().min_w(0).text_color(on ? t.foreground : t.muted).when(on, el => el.font_bold()).tooltip(path).child(path)),
       );
   }
 
@@ -611,7 +613,7 @@ export default class Spaces extends View {
       .rounded(6)
       .justify_center()
       .items_center()
-      .when(w.active, (el) => el.bg(t.selected))
+      .when(w.active, (el) => el.bg(t.selected).child(div().absolute().left(0).top(5).bottom(5).w(3).rounded(2).bg(t.accent)))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => run("space.select", { id: w.id }))
       .child(div().text_color(w.active ? t.foreground : t.muted).child(String(i + 1)))
