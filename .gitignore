@@ -59,3 +59,5 @@ mole
 # herdr runtime state: sockets, logs, sessions
 herdr/*
 !herdr/config.toml
+
+*.bak
