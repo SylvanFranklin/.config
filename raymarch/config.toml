@@ -22,7 +22,7 @@ expanded = true
 # Keep the root search text when the launcher closes.
 keep_query = true
 # Always listed last when text is typed, also when nothing matches.
-fallbacks = ["ai:self_modify", "dictionary:search", "menu_bar:search", "system_settings:search", "ai:ask"]
+fallbacks = ["ai:self_modify", "dictionary:search", "menu_bar:search", "macos:settings", "ai:ask"]
 
 # Colors are #RRGGBB or #RRGGBBAA.
 [appearance]
