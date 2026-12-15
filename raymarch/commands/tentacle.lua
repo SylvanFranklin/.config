@@ -1,8 +1,10 @@
 --[[raymarch
-name = "cursor:tentacle_toggle"
+name = "cursor:effects"
 symbol = "cursorarrow.rays"
+choices = ["Tentacle", "Coral Snake", "Green Tree Python", "Milk Snake", "California Kingsnake", "Copperhead", "None"]
 output = "silent"
 ]]
--- Opening a running Tentacle sends its reopen event and toggles the overlay.
-local ok = os.execute([[/usr/bin/open -g "$HOME/tentacle/Tentacle.app"]])
-if not ok then error("Could not open ~/tentacle/Tentacle.app") end
+local effect = raymarch.query:gsub(" ", "-")
+assert(effect:match("^[A-Za-z-]+$"), "Invalid cursor effect")
+local ok = os.execute([[/usr/bin/open -g -a "$HOME/tentacle/Tentacle.app" sylvan-tentacle://effects/]] .. effect)
+if not ok then error("Could not set cursor effect") end
