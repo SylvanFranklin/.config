@@ -73,6 +73,10 @@ Spotify = "⌥ S"
 Rex = "⌥ R"
 sioyek = "⌥ Y"
 
+[commands]
+disabled = ["spotify:ai"]
+
+
 [hotkeys.commands]
 "macos:sleep" = "alt+shift+s"
 "clipboard:history" = "shift+cmd+h"
