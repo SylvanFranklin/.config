@@ -51,7 +51,7 @@
   ("⌥ N", "anki → ANKI"),
   ("⌥ S", "music → MUSIC"),
   ("⌥ X", "xcode → X"),
-  ("⌥ Y", "raycast ai chat → RAYCASTAI"),
+  ("⌥ Y", "sioyek → SIOYEK"),
   ("hyper F", "figma → FIGMA"),
   ("hyper O", "isocast → ISOCAST"),
   ("hyper V", "davinci resolve → DAVINCI"),
