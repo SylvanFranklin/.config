@@ -1,5 +1,6 @@
 --[[raymarch
 name = "piracy:search"
+description = "Filter saved media links by title and open a selected website."
 symbol = "link"
 argument = "Search media links"
 output = "items"

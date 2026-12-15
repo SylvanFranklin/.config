@@ -1,5 +1,6 @@
 --[[raymarch
 name = "words:reverse_dictionary"
+description = "Find a forgotten word by describing its meaning or definition."
 symbol = "text.magnifyingglass"
 argument = "Describe a word"
 output = "search"

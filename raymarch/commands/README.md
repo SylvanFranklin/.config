@@ -25,3 +25,9 @@ RAYMARCH_QUERY='fear of small spaces' sh lib/reverse/run.sh
 ```
 
 The output is a JSON array with titles, part-of-speech labels and definitions.
+
+## Apple logo
+
+Run `macos:proled:backlogo` on a MacBook Pro with a PROLED XDR display.
+Approve the macOS administrator prompt to switch between off and automatic
+illumination for all accounts. [Apple describes the setting here](https://support.apple.com/en-us/149248).
