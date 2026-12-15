@@ -31,3 +31,8 @@ The output is a JSON array with titles, part-of-speech labels and definitions.
 Run `macos:proled:backlogo` on a MacBook Pro with a PROLED XDR display.
 Approve the macOS administrator prompt to switch between off and automatic
 illumination for all accounts. [Apple describes the setting here](https://support.apple.com/en-us/149248).
+
+To skip the prompt, run `sh ~/.config/raymarch/commands/lib/allow-backlogo.sh`
+once in Terminal as your normal account. This lets any process running as you
+read, disable or restore logo illumination without a password. To restore
+the prompt, run `sudo rm /private/etc/sudoers.d/raymarch-backlogo`.
