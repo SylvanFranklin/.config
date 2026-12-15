@@ -154,6 +154,7 @@ enabled = true
 enabled = true
 
 [extensions.transcribe]
+flock = true
 enabled = true
 sounds = false
 # vocabulary = ["StormySeas", "Typst", "Herdr", "Svelte", "Talthybius", "Sioyek"]
