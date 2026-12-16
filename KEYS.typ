@@ -111,8 +111,11 @@
   ("⌘ P", "pi tab"),
 ), file: "herdr-app/keys.json")
 
+#section("raymarch", (
+  ("⌘ space", "open raymarch (also on the mini)"),
+), file: "raymarch/config.toml")
+
 #section("raycast", (
-  ("⌘ space", "open raycast"),
   ("⌥ I", "ai chat"),
   ("⌥ return", "ai on selected text"),
   ("⌥ D", "define word"),
