@@ -25,7 +25,7 @@ Current mode:
   Internal Caddy CA on port 443
 
 Next steps for trusted public certificates:
-  1. Create Namecheap DNS records for vimothee.online to 100.85.115.15
+  1. Create Namecheap DNS records for vimothee.online to the Mac mini Tailscale IP
   2. Enable Namecheap API access if your account qualifies
   3. Put API values in ${REMOTE_DIR}/.env
   4. Replace Caddyfile with Caddyfile.namecheap
