@@ -41,8 +41,8 @@ Or use the repo helper script:
 
 Preferred private setup:
 
-- In Namecheap Advanced DNS, create `A` record `@` -> `100.85.115.15`
-- In Namecheap Advanced DNS, create `A` record `*` -> `100.85.115.15`
+- In Namecheap Advanced DNS, create `A` record `@` -> the Mac mini Tailscale IP
+- In Namecheap Advanced DNS, create `A` record `*` -> the Mac mini Tailscale IP
 
 That keeps access private to devices on the Tailscale tailnet while still allowing real certificates once DNS-01 is enabled.
 
@@ -51,7 +51,7 @@ That keeps access private to devices on the Tailscale tailnet while still allowi
 The current `Caddyfile` uses `tls internal`. To switch to publicly trusted certificates:
 
 1. Ensure your Namecheap account can use the production API
-2. Enable Namecheap API access and whitelist the current public IPv4 of the Mac mini: `65.183.133.73`
+2. Enable Namecheap API access and whitelist the current public IPv4 of the Mac mini: the Mac mini public IPv4
 3. Put your credentials in `.env`
 4. Replace `Caddyfile` with `Caddyfile.namecheap`
 5. Rebuild and restart the stack

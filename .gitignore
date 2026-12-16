@@ -61,3 +61,6 @@ herdr/*
 !herdr/config.toml
 
 *.bak
+
+# Private machine connection notes and settings
+/private/
