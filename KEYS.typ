@@ -40,7 +40,7 @@
   ("letters", "colemak mod-dh layout"),
 ), file: "karabiner/karabiner.json")
 
-#section("aerospace · apps", (
+#section("aerospace · apps (when enabled)", (
   ("⌥ A", "herdr → GHOSTTY"),
   ("⌥ W", "helium → HELIUM"),
   ("⌥ E", "finder → FINDER"),
@@ -58,7 +58,7 @@
   ("hyper X", "excel → X"),
 ), note: "open or focus the app on its home workspace")
 
-#section("aerospace · workspaces", (
+#section("aerospace · workspaces (when enabled)", (
   ("⌥ 1…0", "go to workspace"),
   ("⌥ ⇧ 1…0", "move window to workspace"),
   ("⌥ K", "go to ANKI"),
@@ -68,7 +68,7 @@
   ("⌥ ⇧ Y", "move window → RAYCASTAI"),
 ), note: "1 GHOSTTY 2 HELIUM 3 LOCATOR 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 SIOYEK 0 DAVINCI")
 
-#section("aerospace · windows", (
+#section("aerospace · windows (when enabled)", (
   ("⌥ J / ⌥ ↑", "focus down / up"),
   ("⌥ ⇧ HJKL", "move window"),
   ("⌥ ⌃ HJKL", "join with window"),
@@ -81,13 +81,13 @@
   ("⌥ =", "balance sizes"),
 ))
 
-#section("aerospace · monitors", (
+#section("aerospace · monitors (when enabled)", (
   ("⌥ ← / →", "focus monitor left / right"),
   ("⌥ ⇧ ← / →", "move window to monitor"),
   ("⌥ ⇧ M", "move workspace to next monitor"),
 ))
 
-#section("aerospace · service (⌥ ;)", (
+#section("aerospace · service (when enabled; ⌥ ;)", (
   ("esc", "reload config"),
   ("R", "flatten workspace tree"),
   ("B", "balance sizes"),
@@ -113,9 +113,9 @@
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
-  ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
-  ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
-  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
+  ("⌘ ⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
+  ("⌘ ⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
+  ("⌘ ⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
 
@@ -149,6 +149,8 @@
   ("⌃ ← / →", "space left / right"),
 ), note: "spotlight (⌘ space) is off")
 
-= Spaceman trial
+= Spaceman
 
-Spaceman keeps Option+1–0 for the same first ten app workspaces and Option+Shift+1–0 to move windows. Option+J and Option+Up focus down and up; Option+Shift+H/J/K/L move windows. Option+Space toggles floating, Option+/ changes split direction, Option+= balances, and Option+Tab returns to the previous workspace. Option+K opens Anki; Option+Shift+C/Y move to the agent/Raycast AI workspaces. Raymarch provides app launch shortcuts during the trial; Aerospace's service mode is unavailable.
+⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows; ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. Hyper M moves a workspace to the next monitor; Hyper C/Y moves a window to workspace C/Y. App launches are handled by Raymarch above.
+
+Raymarch command shortcuts: ⌘ ⌥ D/P/I/U/O/C opens dictionary, color picker, brew install, brew uninstall, OCR, or area screenshot. ⌃ ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.
