@@ -113,9 +113,9 @@
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
-  ("⌘ ⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
-  ("⌘ ⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
-  ("⌘ ⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
+  ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
+  ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
+  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
 
@@ -153,4 +153,4 @@
 
 ⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows; ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. Hyper M moves a workspace to the next monitor; Hyper C/Y moves a window to workspace C/Y. App launches are handled by Raymarch above.
 
-Raymarch command shortcuts: ⌘ ⌥ D/P/I/U/O/C opens dictionary, color picker, brew install, brew uninstall, OCR, or area screenshot. ⌃ ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.
+Raymarch command shortcuts: ⌥ D/P/I/U/O/C opens dictionary, color picker, brew install, brew uninstall, OCR, or area screenshot. ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.
