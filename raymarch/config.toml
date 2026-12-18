@@ -67,53 +67,54 @@ close_agent = ["ctrl+c"]   # on an agent or in its terminal preview: close its p
 placeholder = "Search clipboard…"
 
 # These entries are visual reminders; the active global bindings are in [hotkeys.apps].
+# App launch shortcuts use Command+Option or Hyper, leaving Option-letter free.
 [apps.shortcuts]
-Spotify = "⌥ S"
-Rex = "⌥ R"
-sioyek = "⌥ Y"
+Spotify = "⌘ ⌥ S"
+Rex = "⌘ ⌥ R"
+sioyek = "⌘ ⌥ Y"
 
 [commands]
 disabled = ["spotify:ai"]
 
 
 [hotkeys.commands]
-"macos:sleep" = "alt+shift+s"
+"macos:sleep" = "ctrl+alt+shift+s"
 "clipboard:history" = "shift+cmd+h"
-"dictionary:search" = "alt+d"
-pick_color = "alt+p"
-"brew:install" = "alt+i"
-"brew:uninstall" = "alt+u"
-"screenshot:ocr" = "alt+o"
-"spotify:play_pause" = "alt+shift+p"
+"dictionary:search" = "cmd+alt+d"
+pick_color = "cmd+alt+p"
+"brew:install" = "cmd+alt+i"
+"brew:uninstall" = "cmd+alt+u"
+"screenshot:ocr" = "cmd+alt+o"
+"spotify:play_pause" = "ctrl+alt+shift+p"
 
 "passwords:search" = "shift+cmd+k"
-"screenshot:area" = "alt+c"
+"screenshot:area" = "cmd+alt+c"
 "transcribe:record" = "f5"
 "transcribe:record_send" = "ctrl+alt+shift+cmd+f5"   # hyper+f5
-"transcribe:history" = "alt+shift+t"
-"transcribe:paste_last" = "alt+shift+v"
+"transcribe:history" = "ctrl+alt+shift+t"
+"transcribe:paste_last" = "ctrl+alt+shift+v"
 "clipboard:typewrite" = "ctrl+alt+shift+cmd+v"   # hyper+v
 "pdf:open" = "shift+cmd+p"
-"menu_bar:search" = "alt+shift+i"
-"downloads:show_last" = "alt+shift+d"
+"menu_bar:search" = "ctrl+alt+shift+i"
+"downloads:show_last" = "ctrl+alt+shift+d"
 
 [hotkeys.launcher]
 "ai:self_modify" = "cmd+s"
 
 [hotkeys.apps]
-Herdr = "alt+a"
-Helium = "alt+w"
-Finder = "alt+e"
-Locator = "alt+l"
-OpenPencil = "alt+f"
-Messages = "alt+g"
-Mail = "alt+m"
-Anki = "alt+n"
-Spotify = "alt+s"
-Xcode = "alt+x"
-sioyek = "alt+y"
-Rex = "alt+r"
-"DaVinci Resolve" = "alt+v"
+Herdr = "cmd+alt+a"
+Helium = "cmd+alt+w"
+Finder = "cmd+alt+e"
+Locator = "cmd+alt+l"
+OpenPencil = "cmd+alt+f"
+Messages = "cmd+alt+g"
+Mail = "cmd+alt+m"
+Anki = "cmd+alt+n"
+Spotify = "cmd+alt+s"
+Xcode = "cmd+alt+x"
+sioyek = "cmd+alt+y"
+Rex = "cmd+alt+r"
+"DaVinci Resolve" = "cmd+alt+v"
 Figma = "ctrl+alt+shift+cmd+f"
 Isocast = "ctrl+alt+shift+cmd+o"
 vesktop = "ctrl+alt+shift+cmd+d"
