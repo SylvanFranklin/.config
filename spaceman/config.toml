@@ -1,9 +1,10 @@
 version = 1
 
 [settings]
-layout = "columns"
 mouse_follows_focus = "display"
 trackpad_swipe = false
+menu_bar_icon = "compact"
+hud = false
 
 [settings.gaps]
 inner = 0
@@ -13,7 +14,6 @@ outer = 0
 defaults = false
 
 [shortcuts.bindings]
-"alt+/" = "layout"
 "alt+space" = "float"
 "alt+=" = "balance"
 "alt+j" = "focus down"
@@ -23,10 +23,6 @@ defaults = false
 "alt+shift+m" = "move-workspace next"
 "alt+shift+c" = "move C"
 "alt+shift+y" = "move Y"
-"alt+shift+h" = "move-direction left"
-"alt+shift+j" = "move-direction down"
-"alt+shift+k" = "move-direction up"
-"alt+shift+l" = "move-direction right"
 "alt+1" = "switch 1"
 "alt+shift+1" = "move 1"
 "alt+2" = "switch 2"
@@ -81,13 +77,13 @@ windows = "all"
 [[rules]]
 bundle_id = "dev.vencord.vesktop"
 action = "route"
-workspace = 4
+workspace = 10
 windows = "all"
 
 [[rules]]
 bundle_id = "com.apple.MobileSMS"
 action = "route"
-workspace = 5
+workspace = 3
 windows = "all"
 
 [[rules]]
@@ -111,7 +107,7 @@ windows = "all"
 [[rules]]
 bundle_id = "com.obsproject.obs-studio"
 action = "route"
-workspace = 10
+workspace = 9
 windows = "all"
 
 [[rules]]
@@ -165,7 +161,7 @@ windows = "all"
 [[rules]]
 bundle_id = "local.locator.Locator"
 action = "route"
-workspace = 3
+workspace = 5
 windows = "all"
 
 [[rules]]
