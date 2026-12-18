@@ -144,3 +144,7 @@
   ("⌘ ;", "next input source"),
   ("⌃ ← / →", "space left / right"),
 ), note: "spotlight (⌘ space) is off")
+
+= Spaceman trial
+
+Spaceman keeps Option+1–0 for the same first ten app workspaces and Option+Shift+1–0 to move windows. Option+J and Option+Up focus down and up; Option+Shift+H/J/K/L move windows. Option+Space toggles floating, Option+/ changes split direction, Option+= balances, and Option+Tab returns to the previous workspace. Option+K opens Anki; Option+Shift+C/Y move to the agent/Raycast AI workspaces. AeroSpace's app launch shortcuts and service mode are unavailable during the trial.

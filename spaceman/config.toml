@@ -1,0 +1,230 @@
+version = 1
+
+[settings]
+layout = "columns"
+mouse_follows_focus = "display"
+trackpad_swipe = false
+
+[settings.gaps]
+inner = 0
+outer = 0
+
+[shortcuts]
+defaults = false
+
+[shortcuts.bindings]
+"alt+/" = "layout"
+"alt+space" = "float"
+"alt+=" = "balance"
+"alt+j" = "focus down"
+"alt+up" = "focus up"
+"alt+tab" = "back-and-forth"
+"alt+k" = "switch 8"
+"alt+shift+m" = "move-workspace next"
+"alt+shift+c" = "move C"
+"alt+shift+y" = "move Y"
+"alt+shift+h" = "move-direction left"
+"alt+shift+j" = "move-direction down"
+"alt+shift+k" = "move-direction up"
+"alt+shift+l" = "move-direction right"
+"alt+1" = "switch 1"
+"alt+shift+1" = "move 1"
+"alt+2" = "switch 2"
+"alt+shift+2" = "move 2"
+"alt+3" = "switch 3"
+"alt+shift+3" = "move 3"
+"alt+4" = "switch 4"
+"alt+shift+4" = "move 4"
+"alt+5" = "switch 5"
+"alt+shift+5" = "move 5"
+"alt+6" = "switch 6"
+"alt+shift+6" = "move 6"
+"alt+7" = "switch 7"
+"alt+shift+7" = "move 7"
+"alt+8" = "switch 8"
+"alt+shift+8" = "move 8"
+"alt+9" = "switch 9"
+"alt+shift+9" = "move 9"
+"alt+0" = "switch 10"
+"alt+shift+0" = "move 10"
+
+[[rules]]
+bundle_id = "com.mitchellh.ghostty"
+action = "route"
+workspace = 1
+windows = "all"
+
+[[rules]]
+bundle_id = "net.imput.helium"
+action = "route"
+workspace = 2
+windows = "all"
+
+[[rules]]
+bundle_id = "com.ouinchewinch.diffusionbear"
+action = "route"
+workspace = "D"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.Safari"
+action = "route"
+workspace = "S"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.valvesoftware.steam"
+action = "route"
+workspace = "T"
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.vencord.vesktop"
+action = "route"
+workspace = 4
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.MobileSMS"
+action = "route"
+workspace = 5
+windows = "all"
+
+[[rules]]
+bundle_id = "com.figma.Desktop"
+action = "route"
+workspace = 6
+windows = "all"
+
+[[rules]]
+bundle_id = "net.dannote.open-pencil"
+action = "route"
+workspace = "O"
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.isocast.release"
+action = "route"
+workspace = "I"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.obsproject.obs-studio"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.blackmagic-design.DaVinciResolveLite"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.Excel"
+action = "route"
+workspace = "X"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.dt.Xcode"
+action = "route"
+workspace = "X"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.iphonesimulator"
+action = "route"
+workspace = "X"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.mail"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.spotify.client"
+action = "route"
+workspace = "U"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.Music"
+action = "route"
+workspace = "U"
+windows = "all"
+
+[[rules]]
+bundle_id = "me.proton.pass.electron"
+action = "route"
+workspace = 7
+windows = "all"
+
+[[rules]]
+bundle_id = "local.locator.Locator"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "net.ankiweb.anki"
+action = "route"
+workspace = 8
+windows = "all"
+
+[[rules]]
+bundle_id = "net.ankiweb.launcher"
+action = "route"
+workspace = 8
+windows = "all"
+
+[[rules]]
+bundle_id = "info.sioyek.sioyek"
+action = "route"
+workspace = 9
+windows = "all"
+
+[[rules]]
+bundle_id = "com.t3tools.t3code"
+action = "route"
+workspace = "C"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.openai.codex"
+action = "route"
+workspace = "C"
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.herdr.app"
+action = "route"
+workspace = 1
+windows = "all"
+
+[[rules]]
+bundle_id = "md.obsidian"
+action = "route"
+workspace = "B"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.raycast.macos"
+title_contains = "AI Chat"
+action = "route"
+workspace = "Y"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.superlogical.rex"
+action = "route"
+workspace = "R"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.finder"
+action = "route"
+workspace = "F"
+windows = "all"
