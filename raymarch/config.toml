@@ -66,8 +66,7 @@ close_agent = ["ctrl+c"]   # on an agent or in its terminal preview: close its p
 [extensions.clipboard]
 placeholder = "Search clipboard…"
 
-# Most app shortcuts are imported from ~/.config/aerospace/aerospace.toml (see [apps] import).
-# ⌥ S runs music-home.sh, which names no app, so it is listed by hand.
+# These entries are visual reminders; the active global bindings are in [hotkeys.apps].
 [apps.shortcuts]
 Spotify = "⌥ S"
 Rex = "⌥ R"
@@ -102,6 +101,23 @@ pick_color = "alt+p"
 "ai:self_modify" = "cmd+s"
 
 [hotkeys.apps]
+Herdr = "alt+a"
+Helium = "alt+w"
+Finder = "alt+e"
+Locator = "alt+l"
+OpenPencil = "alt+f"
+Messages = "alt+g"
+Mail = "alt+m"
+Anki = "alt+n"
+Spotify = "alt+s"
+Xcode = "alt+x"
+sioyek = "alt+y"
+Rex = "alt+r"
+"DaVinci Resolve" = "alt+v"
+Figma = "ctrl+alt+shift+cmd+f"
+Isocast = "ctrl+alt+shift+cmd+o"
+vesktop = "ctrl+alt+shift+cmd+d"
+"Microsoft Excel" = "ctrl+alt+shift+cmd+x"
 Tailscale = "ctrl+alt+shift+cmd+t"
 
 [extensions.spotify]

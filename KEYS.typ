@@ -113,6 +113,10 @@
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
+  ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
+  ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
+  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
+  ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
 
 #section("raycast", (
@@ -147,4 +151,4 @@
 
 = Spaceman trial
 
-Spaceman keeps Option+1–0 for the same first ten app workspaces and Option+Shift+1–0 to move windows. Option+J and Option+Up focus down and up; Option+Shift+H/J/K/L move windows. Option+Space toggles floating, Option+/ changes split direction, Option+= balances, and Option+Tab returns to the previous workspace. Option+K opens Anki; Option+Shift+C/Y move to the agent/Raycast AI workspaces. AeroSpace's app launch shortcuts and service mode are unavailable during the trial.
+Spaceman keeps Option+1–0 for the same first ten app workspaces and Option+Shift+1–0 to move windows. Option+J and Option+Up focus down and up; Option+Shift+H/J/K/L move windows. Option+Space toggles floating, Option+/ changes split direction, Option+= balances, and Option+Tab returns to the previous workspace. Option+K opens Anki; Option+Shift+C/Y move to the agent/Raycast AI workspaces. Raymarch provides app launch shortcuts during the trial; Aerospace's service mode is unavailable.
