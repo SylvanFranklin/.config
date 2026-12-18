@@ -371,10 +371,53 @@ local function open_current_html()
 	end
 end
 
+-- Render Markdown to HTML with pandoc and open it in the browser.
+-- Rerender on save; reload the browser tab to see changes.
+local markdown_previews = {}
+
+local function render_markdown(path, open_after)
+	local out = vim.fs.joinpath(vim.fn.stdpath("cache"), "md-preview", vim.fn.sha256(path):sub(1, 16) .. ".html")
+	vim.fn.mkdir(vim.fs.dirname(out), "p")
+	vim.system({
+		"pandoc", path, "-s", "--mathml", "--embed-resources",
+		"--resource-path", vim.fs.dirname(path),
+		"--metadata", "pagetitle=" .. vim.fs.basename(path),
+		"-o", out,
+	}, { text = true }, vim.schedule_wrap(function(result)
+		if result.code ~= 0 then
+			vim.notify(result.stderr, vim.log.levels.ERROR)
+		elseif open_after then
+			vim.system({ "open", out })
+		end
+	end))
+end
+
+local function preview_markdown()
+	local path = vim.api.nvim_buf_get_name(0)
+	if path == "" then
+		vim.notify("Preview requires a saved Markdown file", vim.log.levels.ERROR)
+		return
+	end
+	vim.cmd.update()
+	markdown_previews[path] = true
+	render_markdown(path, true)
+end
+
+vim.api.nvim_create_autocmd("BufWritePost", {
+	pattern = { "*.md", "*.markdown" },
+	group = vim.api.nvim_create_augroup("markdown_preview_rerender", { clear = true }),
+	callback = function(args)
+		local path = vim.api.nvim_buf_get_name(args.buf)
+		if markdown_previews[path] then render_markdown(path, false) end
+	end,
+})
+
 local function preview_current_file()
 	local filetype = vim.bo.filetype
 	if filetype == "typst" then
 		vim.cmd.TypstPreviewToggle()
+	elseif filetype == "markdown" then
+		preview_markdown()
 	elseif filetype == "html" then
 		open_current_html()
 	else
