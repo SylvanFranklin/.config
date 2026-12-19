@@ -3,7 +3,7 @@
 config-version = 2
 
 # Startup and layout
-start-at-login = true
+start-at-login = false
 automatically-unhide-macos-hidden-apps = true
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
