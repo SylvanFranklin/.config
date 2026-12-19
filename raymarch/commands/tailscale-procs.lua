@@ -4,6 +4,8 @@ description = "List the dev servers and web services running on your Tailscale m
 symbol = "network"
 argument = "Filter servers"
 output = "items"
+refresh = 60
+favicons = true
 ]]
 -- Each row shows the page title and its machine. Links stay out of the list.
 
@@ -108,7 +110,7 @@ end
 -- A Serve port also answers plain HTTP with an error, so HTTPS wins.
 local found = {}
 for num, code, server in replies:gmatch("(%d+)\t(%d+)\t([^\n]*)\n") do
-    local i, status = tonumber(num) + 1, tonumber(code)
+    local i, status = math.tointeger(num) + 1, math.tointeger(code)
     -- 5xx: Serve is on but the server behind it is not running. AirTunes is the macOS AirPlay receiver.
     local scheme, host, port, path = urls[i]:match("^(https?)://([^:/]+):(%d+)(.*)$")
     -- Serve gives this page when it is on but has nothing at this path.
