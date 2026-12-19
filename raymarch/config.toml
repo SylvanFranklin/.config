@@ -105,6 +105,12 @@ run = "~/.config/scripts/spaceman-workspace-to-next-display.sh"
 symbol = "rectangle.2.swap"
 output = "silent"
 
+[scripts.spaceman-return-apps-home]
+name = "spaceman:return_apps_home"
+run = "~/.config/scripts/spaceman-return-apps-home.sh"
+symbol = "house"
+output = "silent"
+
 [hotkeys.launcher]
 "ai:self_modify" = "cmd+s"
 
