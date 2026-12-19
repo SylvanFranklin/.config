@@ -97,11 +97,11 @@ pick_color = "alt+p"
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
-"script:spaceman-next-display" = "alt+shift+m"
+"script:spaceman-workspace-next-display" = "alt+shift+m"
 
-[scripts.spaceman-next-display]
-name = "Move window to next display"
-run = "~/.config/scripts/spaceman-window-to-next-display.sh"
+[scripts.spaceman-workspace-next-display]
+name = "spaceman:workspace_to_next_display"
+run = "~/.config/scripts/spaceman-workspace-to-next-display.sh"
 symbol = "rectangle.2.swap"
 output = "silent"
 
