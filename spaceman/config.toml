@@ -1,9 +1,9 @@
 version = 1
 
 [settings]
-mouse_follows_focus = "display"
 trackpad_swipe = false
-menu_bar_icon = "compact"
+mouse_follows_focus = "display"
+hud_position = "top"
 hud = false
 
 [settings.gaps]
@@ -15,7 +15,6 @@ defaults = false
 
 [shortcuts.bindings]
 "alt+space" = "float"
-"alt+=" = "balance"
 "alt+/" = "layout"
 "alt+up" = "focus up"
 "alt+tab" = "back-and-forth"
@@ -50,6 +49,7 @@ defaults = false
 "alt+shift+9" = "move 9"
 "alt+0" = "switch 10"
 "alt+shift+0" = "move 10"
+"alt+=" = "balance"
 
 [[rules]]
 bundle_id = "com.mitchellh.ghostty"
