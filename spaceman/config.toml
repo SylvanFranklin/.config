@@ -52,6 +52,10 @@ defaults = false
 "alt+=" = "balance"
 
 [[rules]]
+bundle_id = "io.tailscale.ipn.macsys"
+action = "float"
+
+[[rules]]
 bundle_id = "com.mitchellh.ghostty"
 action = "route"
 workspace = 1
