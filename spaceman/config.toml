@@ -235,3 +235,7 @@ bundle_id = "com.apple.finder"
 action = "route"
 workspace = 5
 windows = "all"
+
+[[workspaces]]
+workspace = 2
+monitor = "secondary"
