@@ -25,7 +25,9 @@ This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabin
    brew bundle --file ~/.config/Brewfile
    ```
 
-   The Brewfile includes AeroSpace, Ghostty, Helium, Karabiner-Elements, Raymarch, Tailscale, the Herdr CLI, Neovim, tmux, Yazi, and common shell tools. If Homebrew refuses the Raymarch tap, run `brew trust sylvanfranklin/raymarch` first. Install other apps when you need them.
+   The Brewfile includes Spaceman, AeroSpace, Ghostty, Helium, Karabiner-Elements, Raymarch, Tailscale, the Herdr CLI, Neovim, tmux, Yazi, and common shell tools. If Homebrew refuses the Raymarch tap, run `brew trust sylvanfranklin/raymarch` first. Install other apps when you need them.
+
+   Spaceman is the default window manager. Open it, grant Accessibility access, and turn on Launch at Login. Its config is `spaceman/config.toml`. AeroSpace stays installed only as a fallback: keep it off (`aerospace enable off`). See `spaceman/README.typ`.
 
 4. Set up the shell. Back up any existing `~/.zshrc` before you change it. Add this line to `~/.zshrc`:
 

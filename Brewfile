@@ -9,13 +9,16 @@ brew "fzf"
 brew "ripgrep"
 brew "zoxide"
 brew "zsh-syntax-highlighting"
+brew "jq"
 
+tap "anomalyco/tap"
 tap "nikitabobko/tap"
 tap "sylvanfranklin/raymarch"
 
 brew "herdr"
 brew "sylvanfranklin/raymarch/raymarch-transcribe"
 
+cask "anomalyco/tap/spaceman"
 cask "nikitabobko/tap/aerospace"
 cask "ghostty"
 cask "helium-browser"
