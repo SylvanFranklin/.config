@@ -8,6 +8,7 @@ Remove a top-level Lua file to drop that command.
 `tailscale-procs.lua` lists the web servers on all online Tailscale computers. Each row
 shows the page title and the machine. Return opens the link and ⌘C copies it.
 Raymarch runs the script in the background each minute (`refresh`), so the list opens at once.
+It also runs the script again when the network or tailnet changes.
 Rows show the site's favicon, or the network symbol when there is none (`favicons`).
 It reads `tailscale serve status` on this Mac and on the machines in its `ssh` table. On
 every machine it also tries the common development ports in its `ports` table. A server on
