@@ -74,7 +74,7 @@ Rex = "⌥ R"
 sioyek = "⌥ Y"
 
 [commands]
-disabled = ["spotify:ai"]
+disabled = ["spotify:ai", "tailscale:clipboard", "tailscale:receive", "tailscale:send"]
 
 
 [hotkeys.commands]
@@ -98,6 +98,7 @@ pick_color = "alt+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
 "script:spaceman-workspace-next-display" = "alt+shift+m"
+"script:lua:tailscale-procs" = "ctrl+alt+shift+cmd+t"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
@@ -132,7 +133,6 @@ Figma = "ctrl+alt+shift+cmd+f"
 Isocast = "ctrl+alt+shift+cmd+o"
 vesktop = "ctrl+alt+shift+cmd+d"
 "Microsoft Excel" = "ctrl+alt+shift+cmd+x"
-Tailscale = "ctrl+alt+shift+cmd+t"
 
 [extensions.spotify]
 enabled = true
@@ -160,7 +160,7 @@ enabled = true
 [extensions.rex]
 enabled = true
 
-[extensions.taildrop]
+[extensions.tailscale]
 enabled = true
 
 [extensions.airdrop]
