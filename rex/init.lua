@@ -159,7 +159,6 @@ rex.action{
     -- Match Herdr's sidebar at its current 1.0 zoom.
     rex.client.queue("client.setting.interface.window.sidebar_text_size", { value = 13 })
     rex.client.queue("client.setting.interface.window.window_width", { value = true })
-    rex.client.queue("client.setting.interface.appearance.glass", { value = false })
     rex.client.queue("client.setting.interface.animation.style", { value = "off" })
     rex.client.queue("client.setting.interface.panes.density", { value = "compact" })
     rex.client.queue("client.setting.interface.panes.headers", { value = "hidden" })
@@ -178,8 +177,8 @@ rex.action{
     rex.client.queue("client.setting.interface.pane_padding.horizontal", { value = 0 })
     rex.client.queue("client.setting.interface.pane_padding.vertical", { value = 0 })
     rex.client.queue("client.setting.interface.active_panes.active_border", { value = false })
-    rex.client.queue("client.setting.interface.active_panes.fade", { value = "off" })
-    rex.client.queue("client.setting.interface.active_panes.inactive_window", { value = false })
+    rex.client.queue("client.setting.interface.inactive_panes.content_opacity", { value = 100 })
+    rex.client.queue("client.setting.interface.inactive_panes.surface_opacity", { value = 100 })
   end,
 }
 
