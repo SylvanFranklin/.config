@@ -148,10 +148,9 @@ rex.action{
   name  = "minimal_interface",
   title = "Minimal Interface (Herdr Style)",
   run   = function(ctx, args)
-    -- Tabs in one row above the panes, like tmux. Rex has no sessions sidebar
-    -- with this layout: switch sessions with cmd+k or ctrl+1-9.
-    rex.client.queue("client.setting.interface.toolbar.layout", { value = "above" })
-    rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "always_show" })
+    -- Tabs in a vertical sidebar on the left, like Herdr, without a title row.
+    rex.client.queue("client.setting.interface.toolbar.layout", { value = "left" })
+    rex.client.queue("client.setting.interface.toolbar.auto_hide_toolbar", { value = "hidden" })
     rex.client.queue("client.setting.interface.tab_behavior.fill", { value = false })
     rex.client.queue("client.setting.interface.tabs.count", { value = 1 })
     rex.client.queue("client.setting.interface.tabs.color", { value = "always" })
