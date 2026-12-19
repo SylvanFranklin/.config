@@ -3,16 +3,12 @@
 Use Lua 5.4 or newer and a Raymarch build with the `items` and `search` output modes.
 Remove a top-level Lua file to drop that command.
 
-## Media links
-
-`piracy.lua` reads `lib/piracy.local.tsv`. This file is local to each machine and
-ignored by Git. Each line holds a display title, a tab and an HTTP or HTTPS URL.
-The launcher filters locally and opens the selected URL in the default browser.
-
 ## Tailscale servers
 
 `tailscale-procs.lua` lists the web servers on all online Tailscale computers. Each row
 shows the page title and the machine. Return opens the link and ⌘C copies it.
+Raymarch runs the script in the background each minute (`refresh`), so the list opens at once.
+Rows show the site's favicon, or the network symbol when there is none (`favicons`).
 It reads `tailscale serve status` on this Mac and on the machines in its `ssh` table. On
 every machine it also tries the common development ports in its `ports` table. A server on
 a different port shows only if Tailscale Serve has it on this Mac or on an `ssh` machine.
