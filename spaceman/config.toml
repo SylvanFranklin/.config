@@ -122,7 +122,7 @@ workspace = 9
 windows = "all"
 
 [[rules]]
-bundle_id = "com.blackmagic-design.DaVinciResolveLite"
+bundle_id = "com.dihedron.blick"
 action = "route"
 workspace = 10
 windows = "all"

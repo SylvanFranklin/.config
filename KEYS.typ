@@ -115,7 +115,7 @@
   ("⌘ space", "open raymarch (also on the mini)"),
   ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
   ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
-  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / DaVinci Resolve"),
+  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / Blick"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
 
