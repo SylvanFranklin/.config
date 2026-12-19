@@ -97,6 +97,7 @@ pick_color = "alt+p"
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
+"spaceman:window_to_next_display" = "alt+shift+m"
 
 [hotkeys.launcher]
 "ai:self_modify" = "cmd+s"
