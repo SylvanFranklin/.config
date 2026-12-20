@@ -39,6 +39,7 @@
   ("right ⌘", "hyper"),
   ("letters", "colemak mod-dh layout"),
   ("⌃ N / ⌃ P", "blick: down / up arrow"),
+  ("⌘ R", "blick: render to ~/Movies, show in Finder"),
 ), file: "karabiner/karabiner.json")
 
 #section("aerospace · apps (when enabled)", (
