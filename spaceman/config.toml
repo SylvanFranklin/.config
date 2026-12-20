@@ -239,3 +239,7 @@ windows = "all"
 [[workspaces]]
 workspace = 1
 monitor = "secondary"
+
+[[workspaces]]
+workspace = 2
+monitor = "secondary"
