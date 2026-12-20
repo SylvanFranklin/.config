@@ -38,7 +38,6 @@
   ("right ⌥", "F5"),
   ("right ⌘", "hyper"),
   ("letters", "colemak mod-dh layout"),
-  ("⌃ N / ⌃ P", "blick: palette down / up"),
 ), file: "karabiner/karabiner.json")
 
 #section("aerospace · apps (when enabled)", (
