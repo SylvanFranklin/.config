@@ -1,0 +1,5 @@
+{ "programs": {
+    "qwen": { "name": "Qwen", "icon": "icons/qwen.svg", "tint": true },
+    "muse": { "name": "Muse", "icon": "icons/muse.svg", "tint": true }
+  }
+}
