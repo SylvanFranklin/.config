@@ -1,6 +1,6 @@
 # Mac configuration
 
-This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabiner-Elements, and other tools. 
+This repository holds the MacBook configuration for Herdr, Tern, Rex, Ghostty, Karabiner-Elements, and other tools. 
 
 ## Set up a new MacBook
 
@@ -28,6 +28,16 @@ This repository holds the MacBook configuration for Herdr, Rex, Ghostty, Karabin
    The Brewfile includes Spaceman, AeroSpace, Ghostty, Helium, Karabiner-Elements, Raymarch, Tailscale, the Herdr CLI, Neovim, tmux, Yazi, and common shell tools. If Homebrew refuses the Raymarch tap, run `brew trust sylvanfranklin/raymarch` first. Install other apps when you need them.
 
    Spaceman is the default window manager. Open it, grant Accessibility access, and turn on Launch at Login. Its config is `spaceman/config.toml`. AeroSpace stays installed only as a fallback: keep it off (`aerospace enable off`). See `spaceman/README.typ`.
+
+   Tern copies the Herdr app's look and keys. Install it from [stencil.so/tern](https://stencil.so/tern), then link its config:
+
+   ```sh
+   d="$HOME/Library/Application Support/Tern"
+   mkdir -p "$d"
+   ln -s ~/.config/tern/settings.json "$d/settings.json"
+   ln -s ~/.config/tern/themes "$d/themes"
+   /Applications/Tern.app/Contents/MacOS/tern plugin link ~/.config/tern/plugin
+   ```
 
 4. Set up the shell. Back up any existing `~/.zshrc` before you change it. Add this line to `~/.zshrc`:
 

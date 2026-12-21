@@ -1,0 +1,33 @@
+/* Herdr's ghostty-black theme (Everforest on black). */
+:root {
+	color-scheme: dark;
+	--tv-bg: #000000;
+	--tv-fg: #d3c6aa;
+	--tv-cur: #d3c6aa;
+	--tv-cur-ink: #000000;
+	--tv-sel: #4d4c43;
+	--accent: #a7c080;
+	--t1: #d3c6aa;
+	--t2: #d3c6aa;
+	--t3: #a99f8a;
+	--t4: #859289;
+	--ok: #a7c080;
+	--warn: #dbbc7f;
+	--bad: #e67e80;
+	--ansi0: #343f44;
+	--ansi1: #e67e80;
+	--ansi2: #a7c080;
+	--ansi3: #dbbc7f;
+	--ansi4: #7fbbb3;
+	--ansi5: #d699b6;
+	--ansi6: #83c092;
+	--ansi7: #d3c6aa;
+	--ansi8: #859289;
+	--ansi9: #e67e80;
+	--ansi10: #a7c080;
+	--ansi11: #dbbc7f;
+	--ansi12: #7fbbb3;
+	--ansi13: #d699b6;
+	--ansi14: #83c092;
+	--ansi15: #d3c6aa;
+}

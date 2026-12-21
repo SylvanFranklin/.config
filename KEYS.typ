@@ -104,14 +104,14 @@
   ("⌥ V", "type clipboard as keystrokes"),
 ), note: "⌥ D define popup is not loaded", file: "~/.hammerspoon/init.lua")
 
-#section("herdr", (
+#section("herdr, tern", (
   ("⌘ G", "open lazygit"),
   ("⌘ ⇧ G", "open github"),
   ("⌘ H", "open home space"),
   ("⌘ L", "go to last space"),
   ("⌘ M", "hide tab"),
   ("⌘ P", "pi tab"),
-), file: "herdr-app/keys.json")
+), file: "herdr-app/keys.json, tern/settings.json")
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),

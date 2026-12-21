@@ -1,0 +1,7 @@
+schema = 1
+id = "herdr"
+name = "Herdr look"
+version = "0.1.0"
+description = "Herdr's minimal layout, border collie and keys."
+window = "window.luau"
+styles = ["herdr.css"]
