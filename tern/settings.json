@@ -2,6 +2,7 @@
   "theme_dark": "herdr",
   "theme_light": "herdr",
   "confirm_close": "never",
+  "tray_icon": false,
   "font_size": 25,
   "ui_font_size": 13,
   "font_family": "Menlo",
