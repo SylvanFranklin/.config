@@ -3,6 +3,9 @@
 -- Prefix pass-through: send ctrl+space to the program when you push it twice.
 rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
 
+-- Remote hosts
+rex.host{ label = "mac mini", endpoint = "https://rex.tailb2728e.ts.net" }
+
 -- tmux
 rex.bind("ctrl+space>r", "client.config.reload")
 rex.bind("ctrl+space>x", "client.tab.close")
