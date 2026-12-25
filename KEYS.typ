@@ -115,6 +115,10 @@
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
+  ("⇧ ⌘ C", "cursor effects menu"),
+  ("⌥ ⇧ O", "octopus"),
+  ("⌥ ⇧ W W", "whip (tap W twice)"),
+  ("⌥ ⇧ N", "turn off cursor effects"),
   ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
   ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
   ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / Blick"),
