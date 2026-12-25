@@ -51,6 +51,7 @@ eye = false
 
 # Follow the build's default icon (eye_crimson for Blood, eye_green otherwise).
 [icon]
+style = "eye_dark"
 # style = "eye_green"
 
 # Keys inside the launcher. Each action takes a list of combos.
