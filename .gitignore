@@ -33,6 +33,8 @@ weechat
 mole
 /kubectl.sha256
 /herdr-app/telemetry
+# Jujutsu's generated registry of local repositories
+/jj/repos/
 
 # Herdr app state and generated files
 /herdr-app/view.json

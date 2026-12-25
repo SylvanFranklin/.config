@@ -105,7 +105,7 @@
 ), note: "⌥ D define popup is not loaded", file: "~/.hammerspoon/init.lua")
 
 #section("herdr, tern", (
-  ("⌘ G", "open lazygit"),
+  ("⌘ G", "herdr: lazyjj for jj, lazygit for git; tern: lazygit"),
   ("⌘ ⇧ G", "open github"),
   ("⌘ H", "open home space"),
   ("⌘ L", "go to last space"),

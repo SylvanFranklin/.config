@@ -1,7 +1,7 @@
 {
   "global": {
     "cmd-f": "workflow.location",
-    "cmd-g": {"command": "tab.new", "args": {"name": "lazygit", "argv": ["lazygit"]}},
+    "cmd-g": {"command": "tab.new", "args": {"name": "version control", "argv": ["/bin/sh", "-c", "exec \"$HOME/.config/scripts/herdr-version-control.sh\""]}},
     "cmd-shift-g": "workflow.github",
     "cmd-s": "workflow.stormyseas",
     "cmd-shift-s": "layout.toggle:sidebar",
