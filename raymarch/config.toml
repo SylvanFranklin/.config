@@ -49,9 +49,9 @@ show_icons = true
 placeholder = "search apps"
 eye = false
 
-# The app icon. The pictures are eye_light, eye_green and eye_dark; run make install after a change.
+# Follow the build's default icon (eye_crimson for Blood, eye_green otherwise).
 [icon]
-style = "eye_green"
+# style = "eye_green"
 
 # Keys inside the launcher. Each action takes a list of combos.
 [keybinds]
