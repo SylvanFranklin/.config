@@ -162,6 +162,7 @@ enabled = true
 
 [extensions.tailscale]
 enabled = true
+phone = "iphone172"
 
 [extensions.airdrop]
 enabled = true
