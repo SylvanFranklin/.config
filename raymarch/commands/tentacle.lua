@@ -1,8 +1,8 @@
 --[[raymarch
 name = "cursor:effects"
-description = "Choose a snake, octopus, flock, or tentacle animation that follows the mouse pointer, or turn cursor effects off."
+description = "Choose a candy cane, whip, snake, octopus, flock, or tentacle that follows the pointer, or turn cursor effects off."
 symbol = "cursorarrow.rays"
-choices = ["Tentacle", "Octopus", "Flock", "Coral Snake", "None"]
+choices = ["Tentacle", "Octopus", "Flock", "Coral Snake", "Whip", "Candy Cane", "None"]
 choice_preference = "local.sylvan.Tentacle:SelectedEffect"
 output = "silent"
 ]]
