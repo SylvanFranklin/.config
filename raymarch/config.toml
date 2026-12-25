@@ -101,7 +101,7 @@ pick_color = "alt+p"
 "script:lua:tailscale-procs" = "ctrl+alt+shift+cmd+t"
 "cursor:effects" = "shift+cmd+c"
 "cursor:effects/Octopus" = "alt+shift+o"
-"cursor:effects/Whip" = "alt+shift+w w"
+"cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 
 [scripts.spaceman-workspace-next-display]
