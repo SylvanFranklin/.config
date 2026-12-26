@@ -241,5 +241,13 @@ workspace = 6
 monitor = "main"
 
 [[workspaces]]
+workspace = 3
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 10
+monitor = "main"
+
+[[workspaces]]
 workspace = 1
 monitor = "secondary"
