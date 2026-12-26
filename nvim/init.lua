@@ -18,6 +18,7 @@ vim.opt.number = true
 
 -- Raylib .vs and .fs files contain GLSL shaders.
 vim.filetype.add({ extension = { vs = "glsl", fs = "glsl" } })
+vim.filetype.add({ extension = { blood = "blood" } })
 
 local function source_local_session()
 	if vim.g.local_session_loaded or vim.fn.argc() ~= 0 then
@@ -109,6 +110,25 @@ vim.api.nvim_create_autocmd("FileType", {
 
 require("dap-lldb").setup()
 local dap, dapui = require("dap"), require("dapui")
+dapui.setup()
+
+-- Blood debug builds contain line tables, but no local variables.
+dap.adapters.blood = { type = "executable", command = "xcrun", args = { "lldb-dap" } }
+dap.configurations.blood = { {
+	name = "Debug package entry",
+	type = "blood",
+	request = "launch",
+	cwd = "${workspaceFolder}",
+	program = function()
+		local root = vim.fs.root(0, "package.blood") or vim.fn.getcwd()
+		local out = vim.fs.joinpath(vim.fn.stdpath("cache"), "blood-debug", vim.fs.basename(root))
+		vim.fn.mkdir(vim.fs.dirname(out), "p")
+		local result = vim.system({ "blood", "build", "--dev", "--symbols", "-o", out }, { cwd = root, text = true }):wait()
+		if result.code == 0 then return out end
+		vim.notify(result.stdout .. result.stderr, vim.log.levels.ERROR)
+		return dap.ABORT
+	end,
+} }
 
 dap.listeners.after.event_initialized["dapui_config"] = function()
 	dapui.open()
@@ -123,6 +143,25 @@ end
 require "marks".setup {
 	builtin_marks = { "<", ">", "^" },
 }
+
+require("nvim-web-devicons").set_icon({
+	blood = { icon = "", color = "#dc1f3a", cterm_color = "161", name = "Blood" },
+})
+
+-- nvim-treesitter does not include Blood; use the official grammar.
+vim.api.nvim_create_autocmd("User", {
+	pattern = "TSUpdate",
+	group = vim.api.nvim_create_augroup("blood_parser", { clear = true }),
+	callback = function()
+		require("nvim-treesitter.parsers").blood = {
+			install_info = {
+				url = "https://github.com/anomalyco/tree-sitter-blood",
+				revision = "53868306130cb4039580b2d12bf9d57684f93ab8",
+				queries = "queries",
+			},
+		}
+	end,
+})
 
 -- Install supported parsers only when a file needs them. Keep failed installs
 -- from retrying repeatedly during the same session.
@@ -285,7 +324,7 @@ vim.lsp.enable({
 	"lua_ls", "cssls", "svelte", "tinymist",
 	"tclint",
 	"rust_analyzer", "clangd", "ruff",
-	"ols", "ocamllsp",
+	"ols", "ocamllsp", "blood",
 	"glsl_analyzer", "haskell-language-server", "hlint",
 	"intelephense", "tailwindcss", "ts_ls",
 	"emmet_language_server", "emmet_ls", "solargraph", "zls", "pyright"
