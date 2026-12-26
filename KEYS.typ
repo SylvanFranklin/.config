@@ -155,8 +155,8 @@
   ("⌃ ← / →", "space left / right"),
 ), note: "spotlight (⌘ space) is off")
 
-= Spaceman
+= Spaceman and bloodcirculation
 
-⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows; ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. ⌥ ⇧ M and Hyper M move the focused workspace to the next monitor (⌥ ⇧ M runs `scripts/spaceman-workspace-to-next-display.sh` through Raymarch); Hyper C/Y moves a window to workspace C/Y. App launches are handled by Raymarch above.
+⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows and ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. ⌥ ⇧ M and Hyper M move the focused workspace to the next monitor. Hyper C/Y moves a window to workspace C/Y. Raymarch sends ⌥ ⇧ M and `spaceman:return_apps_home` to the active manager.
 
 Raymarch command shortcuts: ⌥ D/P/I/U/O/C opens dictionary, color picker, brew install, brew uninstall, OCR, or area screenshot. ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.
