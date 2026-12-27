@@ -85,7 +85,7 @@ export default class Workflow extends View {
       for (const remote of remotes) {
         const match = remote[2].match(/^(?:https?:\/\/(?:[^@/]+@)?github\.com\/|ssh:\/\/(?:[^@/]+@)?github\.com(?::22)?\/|(?:[^@/]+@)?github\.com:)([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/i);
         if (!match) continue;
-        await exec("open", [`https://github.com/${match[1]}`]);
+        await exec("open", ["-b", "dev.sylvan.Hemium", `https://github.com/${match[1]}`]);
         return;
       }
     } catch {}
