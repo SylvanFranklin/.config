@@ -63,7 +63,7 @@
             ]
           },
           {
-            "description" : "Blick: Cmd+R render to ~/Movies, then show in Finder (physical S, Colemak)",
+            "description" : "Blick: Cmd+R render to the video project and show in Finder (physical S, Colemak)",
             "manipulators" : [
               {
                 "conditions" : [
