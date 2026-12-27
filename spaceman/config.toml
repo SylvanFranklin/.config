@@ -90,7 +90,7 @@ windows = "all"
 [[rules]]
 bundle_id = "dev.vencord.vesktop"
 action = "route"
-workspace = 10
+workspace = "D"
 windows = "all"
 
 [[rules]]
