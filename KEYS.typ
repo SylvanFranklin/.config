@@ -120,7 +120,7 @@
   ("⌥ ⇧ O", "toggle octopus"),
   ("⌥ ⇧ W", "toggle whip"),
   ("⌥ ⇧ N", "turn off cursor effects"),
-  ("⌥ A/W/E/L", "Herdr / Helium / Finder / Locator"),
+  ("⌥ A/W/E/L", "Herdr / Hemium / Finder / Locator"),
   ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
   ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / Blick"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),

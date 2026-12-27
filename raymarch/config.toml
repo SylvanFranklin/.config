@@ -122,7 +122,7 @@ output = "silent"
 
 [hotkeys.apps]
 Herdr = "alt+a"
-Helium = "alt+w"
+Hemium = "alt+w"
 Finder = "alt+e"
 Locator = "alt+l"
 OpenPencil = "alt+f"
