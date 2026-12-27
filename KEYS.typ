@@ -116,6 +116,7 @@
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
   ("⇧ ⌘ C", "cursor effects menu"),
+  ("⇧ ⌘ E", "open Hemogram"),
   ("⌥ ⇧ O", "toggle octopus"),
   ("⌥ ⇧ W", "toggle whip"),
   ("⌥ ⇧ N", "turn off cursor effects"),
