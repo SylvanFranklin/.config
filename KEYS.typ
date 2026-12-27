@@ -123,6 +123,7 @@
   ("⌥ A/W/E/L", "Herdr / Hemium / Finder / Locator"),
   ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
   ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / Blick"),
+  ("⌥ T", "ChatGPT"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
 

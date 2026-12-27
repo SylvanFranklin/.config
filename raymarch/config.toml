@@ -138,6 +138,7 @@ Figma = "ctrl+alt+shift+cmd+f"
 Isocast = "ctrl+alt+shift+cmd+o"
 vesktop = "ctrl+alt+shift+cmd+d"
 "Microsoft Excel" = "ctrl+alt+shift+cmd+x"
+ChatGPT = "alt+t"
 
 [extensions.spotify]
 enabled = true
