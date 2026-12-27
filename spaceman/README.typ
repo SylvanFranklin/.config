@@ -1,9 +1,13 @@
-= Spaceman
+= bloodcirculation and Spaceman
 
-Run `switch-wm blood` to try bloodcirculation with a copy of the current Spaceman configuration. Use `switch-wm spaceman` to return or `switch-wm status` to check both apps. The script lives in `~/bloodcirculation/scripts/switch-wm`. Login items stay unchanged. Both Raymarch actions below keep their Spaceman names and follow the manager that is tiling.
+bloodcirculation starts at login and reads `~/Library/Application Support/bloodcirculation/config.toml`. Spaceman keeps its own copy here. Both managers bind ⌘ ⇧ M, ⌥ ⇧ M and Hyper M directly to `move-workspace next`. The focused workspace moves to the other monitor and keeps its number.
 
-Run `~/.config/scripts/return-to-aerospace.sh` in Terminal to pause Spaceman, restore its windows, and enable AeroSpace. Keep Spaceman's application support directory: it contains window recovery state. AeroSpace's configuration remains in `~/.config/aerospace/`.
+Use `switch-wm status` to check the running manager. For a temporary fallback, run `switch-wm spaceman`. Returning with `switch-wm blood` imports Spaceman’s settings again and backs up a different bloodcirculation file. The script lives in `~/bloodcirculation/scripts/switch-wm`. It leaves login items alone.
 
-App routing is configured in `config.toml`. Spaceman accepts numeric or single-letter workspace names. Rules route new windows; existing windows may need manual placement. Its first-match rule model cannot combine forced tiling and routing, so Isocast and Rex may float. Raymarch handles app launch shortcuts and ⌥ ⇧ M (`spaceman:workspace_to_next_display`), which moves the focused workspace to the next monitor. Workspace numbers stay the same, so ⌥ 1–0 still works. The Raymarch command `spaceman:return_apps_home` moves every app with a route rule back to its workspace. See `KEYS.typ` for the current shortcuts.
+Raymarch still offers `spaceman:workspace_to_next_display` and `spaceman:return_apps_home` by name. Both scripts follow the active manager. The second returns routed apps to their assigned workspaces. See `KEYS.typ` for shortcuts.
 
-AeroSpace does not start at login. Do not run both: they fight over windows, which then blink. Before you go back to Spaceman, run `aerospace enable off` and quit AeroSpace.
+To return to AeroSpace, switch to Spaceman first, then run `~/.config/scripts/return-to-aerospace.sh` in Terminal. Keep both managers’ application support directories for window recovery. AeroSpace’s configuration remains in `~/.config/aerospace/`.
+
+For fallback, Spaceman accepts numeric or single-letter workspace names. Rules route new windows; existing windows may need manual placement. Its first-match rule model cannot combine forced tiling and routing, so Isocast and Rex may float.
+
+AeroSpace does not start at login. Use one window manager at a time. Before you switch back, run `aerospace enable off` and quit AeroSpace.

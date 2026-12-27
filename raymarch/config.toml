@@ -68,7 +68,7 @@ close_agent = ["ctrl+c"]   # on an agent or in its terminal preview: close its p
 placeholder = "Search clipboard…"
 
 # These entries are visual reminders; the active global bindings are in [hotkeys.apps].
-# App launch shortcuts use Option or Hyper; Spaceman leaves these chords available.
+# App launch shortcuts use Option or Hyper; bloodcirculation leaves these chords available.
 [apps.shortcuts]
 Spotify = "⌥ S"
 Rex = "⌥ R"
@@ -98,7 +98,6 @@ pick_color = "alt+p"
 "pdf:open" = "shift+cmd+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
-"script:spaceman-workspace-next-display" = "alt+shift+m"
 "script:lua:tailscale-procs" = "ctrl+alt+shift+cmd+t"
 "cursor:effects" = "shift+cmd+c"
 "cursor:effects/Octopus" = "alt+shift+o"
