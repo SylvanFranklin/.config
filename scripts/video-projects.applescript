@@ -23,7 +23,7 @@ on run
         end if
         set folderPath to do shell script movieTool & action & quoted form of projectTitle
         set projectTitle to do shell script "/usr/bin/basename " & quoted form of folderPath
-        set noteText to "Isocast will record into Movies › " & projectTitle & " until you select another video." & return & return & "Open the matching Blick edit and press ⌘R to export into this folder."
+        set noteText to "Movies › " & projectTitle & return & return & "Isocast puts new takes in Isocast - " & projectTitle & " until you select another video." & return & return & "Open the edit in Blick and press ⌘R to export to the top of the project folder."
         set choice to button returned of (display dialog noteText with title projectTitle buttons {"Done", "Show Folder", "Open Blick"} default button "Show Folder")
         if choice is "Show Folder" then do shell script "/usr/bin/open " & quoted form of folderPath
         if choice is "Open Blick" then do shell script movieTool & " edit -- " & quoted form of projectTitle

@@ -16,7 +16,17 @@ MOVIES = Path.home() / "Movies"
 TEMPLATE = Path(__file__).resolve().with_name("Blank.blick")
 ISOCAST = Path("/Applications/Isocast.app/Contents/MacOS/isocast")
 MARKER = ".isocast-project.json"
-DATED = re.compile(r"^\d{4}-\d\d-\d\d[ _]\d\d-\d\d-\d\d")
+RAW_PREFIX = "Isocast -"
+PARTS = {
+    "root": "",
+    "edit": "Blick",
+    "audio": "Blick/Audio",
+    "assets": "Assets",
+    "fonts": "Assets/Fonts",
+    "thumbnails": "Thumbnails",
+    "footage": "Footage",
+    "transcripts": "Blick/Transcripts",
+}
 GENERIC = re.compile(
     r"^(untitled([ _-].*)?|isocast|exports?|untitled_output|new project|new video…|\.\.?|cacheclip)$",
     re.IGNORECASE,
@@ -38,15 +48,64 @@ def title_for(name):
     return title
 
 
+def recordings(folder):
+    # A distinct native name keeps the projects distinguishable in Isocast.
+    return folder / f"{RAW_PREFIX} {folder.name}"
+
+
+def part(folder, key):
+    return recordings(folder) if key == "raw" else folder / PARTS[key]
+
+
+def ensure_part(folder, key):
+    path = part(folder, key)
+    cursor = folder
+    for component in path.relative_to(folder).parts:
+        cursor /= component
+        if cursor.is_symlink():
+            raise ValueError(f"Choose a regular folder for {cursor.name}.")
+        cursor.mkdir(mode=0o700, exist_ok=True)
+    return path
+
+
+def main_edit(folder):
+    return part(folder, "edit") / (folder.name + ".blick")
+
+
 def is_project(folder):
-    marker = folder / MARKER
-    if folder.parent != MOVIES or folder.is_symlink() or marker.is_symlink():
+    raw = recordings(folder)
+    marker = raw / MARKER
+    if folder.parent != MOVIES or folder.is_symlink() or raw.is_symlink() or marker.is_symlink():
         return False
     try:
         data = json.loads(marker.read_text())
-        return bool(data.get("version") == 1 and data.get("id") and data.get("prefix"))
+        return bool(
+            data.get("version") == 1
+            and isinstance(data.get("id"), str)
+            and data["id"]
+            and data.get("prefix")
+        )
     except (OSError, ValueError, AttributeError):
         return False
+
+
+def project_for(path):
+    """Find the topic folder for nested sources, saves and final exports."""
+    try:
+        relative = path.absolute().relative_to(MOVIES)
+    except ValueError:
+        return None
+    if not relative.parts or ".." in relative.parts:
+        return None
+    root = MOVIES / relative.parts[0]
+    if not is_project(root):
+        return None
+    cursor = root
+    for component in relative.parts[1:]:
+        cursor /= component
+        if cursor.is_symlink():
+            return None
+    return root
 
 
 def projects():
@@ -91,7 +150,7 @@ def mark(folder):
         raise ValueError("Use one space between words in the project name.")
     now = dt.datetime.now().astimezone()
     stamp = now.strftime("%Y%m%d-%H%M%S")
-    ids = {json.loads((d / MARKER).read_text())["id"] for d in projects()}
+    ids = {json.loads((recordings(d) / MARKER).read_text())["id"] for d in projects()}
     n, identifier = 1, stamp
     while identifier in ids:
         n += 1
@@ -99,10 +158,10 @@ def mark(folder):
     meta = {
         "version": 1,
         "id": identifier,
-        "prefix": now.strftime("%Y-%m-%d %H-%M-%S"),
+        "prefix": RAW_PREFIX,
         "created_at": now.isoformat(timespec="seconds"),
     }
-    with (folder / MARKER).open("x") as f:
+    with (ensure_part(folder, "raw") / MARKER).open("x") as f:
         json.dump(meta, f, indent=2)
 
 
@@ -116,12 +175,13 @@ def cbor_text(value):
     return b"\x79" + n.to_bytes(2, "big") + raw
 
 
-def blank_data(path):
+def blank_data(folder):
     """Only fill the three string fields of a local, empty 1440p60 Blick save."""
+    path = main_edit(folder)
     data = TEMPLATE.read_bytes()
     fields = (
         ("project_path", "", str(path)),
-        ("render_dir", "", str(path.parent)),
+        ("render_dir", "", str(folder)),
         ("render_filename", "Export", path.stem + " - Export"),
     )
     for key, old, value in fields:
@@ -138,10 +198,12 @@ def create(title, *, blank=True):
         raise ValueError(
             f"{folder.name} already exists. Choose it from the list or use a different name."
         )
-    path = folder / (folder.name + ".blick")
-    data = blank_data(path) if blank else None
+    path = main_edit(folder)
+    data = blank_data(folder) if blank else None
     folder.mkdir(mode=0o700)
     mark(folder)
+    for key in ("audio", "thumbnails", "fonts"):
+        ensure_part(folder, key)
     if data is not None:
         with path.open("xb") as f:
             f.write(data)
@@ -169,9 +231,10 @@ def idle():
 
 def current():
     folder = Path(json.loads(isocast("get", "--json"))["setup"]["recording"]["folder"]).expanduser()
-    if not is_project(folder):
+    project = project_for(folder)
+    if project is None or folder != recordings(project):
         raise RuntimeError("Choose a project in Video Projects first.")
-    return folder
+    return project
 
 
 def select(folder):
@@ -185,7 +248,7 @@ def select(folder):
         raise ValueError("Project folder spelling differs from the recording destination.")
     patch = {
         "recording": {
-            "folder": f"~/Movies/{title}",
+            "folder": f"~/Movies/{title}/{recordings(folder).name}",
             "program": {"filename": title + " - Program"},
             "iso": {"filename": title + " - {SOURCE}"},
         }
@@ -209,6 +272,8 @@ def select(folder):
 
 def takes(folder):
     """Yield completed Isocast takes with local filenames, oldest first."""
+    if is_project(folder):
+        folder = recordings(folder)
     if folder.is_symlink():
         return
     by_start = []
@@ -258,18 +323,23 @@ def exports():
 
 
 def tidy(folder):
-    """Keep editor caches and native bookkeeping out of Finder, retaining every path."""
+    """Keep native recording metadata and disposable caches out of Finder."""
     if not is_project(folder):
         return
-    for p in folder.iterdir():
-        if p.is_symlink() or not p.exists():
+    for parent in (folder, part(folder, "edit"), recordings(folder)):
+        if parent.is_symlink() or not parent.is_dir():
             continue
-        cache = p.is_dir() and (
-            p.name == "cache" or p.name.endswith((".mp4.chunks", ".mov.chunks"))
-        )
-        manifest = p.is_file() and DATED.match(p.name) and p.name.endswith(".session.json")
-        if (cache or manifest) and not p.stat().st_flags & stat.UF_HIDDEN:
-            subprocess.run(["/usr/bin/chflags", "hidden", p], check=True)
+        for p in parent.iterdir():
+            if p.is_symlink() or not p.exists():
+                continue
+            cache = p.is_dir() and (
+                p.name == "cache" or p.name.endswith((".mp4.chunks", ".mov.chunks"))
+            )
+            manifest = (
+                parent == recordings(folder) and p.is_file() and p.name.endswith(".session.json")
+            )
+            if (cache or manifest) and not p.stat().st_flags & stat.UF_HIDDEN:
+                subprocess.run(["/usr/bin/chflags", "hidden", p], check=True)
 
 
 def render(call, dest, *, on_start=None):
@@ -328,7 +398,9 @@ def main():
     for verb in ["new", "use", "edit", "open", "tidy"]:
         sub.add_parser(verb).add_argument("title", nargs="+" if verb in ("new", "use") else "*")
     sub.add_parser("list")
-    sub.add_parser("where")
+    where = sub.add_parser("where", help="Print the topic folder or a selected location")
+    where.add_argument("title", nargs="*")
+    where.add_argument("--part", choices=[*PARTS, "raw"], default="root")
     args = ap.parse_args()
     if args.action == "list":
         for d in projects():
@@ -343,11 +415,13 @@ def main():
         folder = named(title) if title else current()
     if args.action in ("new", "use", "edit"):
         select(folder)
-    if args.action != "where":
-        tidy(folder)
+    if args.action == "where":
+        print(part(folder, args.part))
+        return
+    tidy(folder)
     if args.action == "edit":
-        path = folder / (folder.name + ".blick")
-        if not path.is_file():
+        path = main_edit(folder)
+        if not path.is_file() or path.is_symlink() or path.parent.is_symlink():
             raise RuntimeError(f"Missing {path.name}. The other files are still in {folder}.")
         subprocess.run(["/usr/bin/open", "-a", "Blick", path], check=True)
     if args.action in ("open", "edit"):

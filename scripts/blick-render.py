@@ -90,17 +90,20 @@ def destination(request):
     if not project["duration_ns"]:
         raise RuntimeError("Add footage to the timeline first.")
     path = Path(project["path"])
-    folder = path.parent
-    if not movie.is_project(folder):
+    folder = movie.project_for(path) if project["path"] else None
+    if folder is None:
         used = {clip["media"] for clip in request("clips.list")}
-        candidates = {Path(m["path"]).parent for m in request("media.list") if m["hash"] in used}
-        matches = [p for p in candidates if movie.is_project(p)]
+        candidates = {
+            movie.project_for(Path(m["path"])) for m in request("media.list") if m["hash"] in used
+        }
+        matches = [p for p in candidates if p is not None]
         folder = matches[0] if len(matches) == 1 else choose_folder()
         if request("project.get") != project:
             raise RuntimeError("The project changed. Press ⌘R again in the intended edit.")
-        save = folder / (folder.name + ".blick")
+        movie.ensure_part(folder, "edit")
+        save = movie.main_edit(folder)
         if os.path.lexists(save):
-            save = movie.fresh(folder / (folder.name + " - Cut.blick"))
+            save = movie.fresh(save.parent / (folder.name + " - Cut.blick"))
         request("project.save", path=str(save))
         if request("project.get")["path"] != str(save) or not save.is_file():
             raise RuntimeError("Blick could not save a project copy.")
