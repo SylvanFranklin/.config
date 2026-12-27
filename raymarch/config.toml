@@ -210,6 +210,10 @@ enabled = true
 [extensions.cursor]
 enabled = true
 
+# hemogram:open audits the memory of the running apps, in islands around the launcher.
+[extensions.hemogram]
+enabled = true
+
 [extensions.raymarch]
 settings = false
 keybinds = false
