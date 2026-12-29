@@ -104,7 +104,7 @@ pick_color = "alt+p"
 "cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
-"bloodrop:theater" = "shift+cmd+n"
+"agent:quick" = "alt+q"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
@@ -216,6 +216,11 @@ enabled = true
 [extensions.hemogram]
 enabled = true
 fold = "always"   # Reduce Motion is on, and "auto" obeys it
+
+# agent:quick starts an Opus 5.6 agent in ~ in a new Rex tab.
+[extensions.agent]
+enabled = true
+motion = "always"   # Reduce Motion is on, and "auto" obeys it
 
 [extensions.raymarch]
 settings = false

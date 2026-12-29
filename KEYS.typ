@@ -117,7 +117,7 @@
   ("⌘ space", "open raymarch (also on the mini)"),
   ("⇧ ⌘ C", "cursor effects menu"),
   ("⇧ ⌘ E", "open Hemogram"),
-  ("⇧ ⌘ N", "toggle Bloodrop theater"),
+  ("⌥ Q", "quick agent in a new Rex tab"),
   ("⌥ ⇧ O", "toggle octopus"),
   ("⌥ ⇧ W", "toggle whip"),
   ("⌥ ⇧ N", "turn off cursor effects"),
