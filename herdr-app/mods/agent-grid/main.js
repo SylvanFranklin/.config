@@ -20,6 +20,7 @@ export default class AgentGrid extends View {
       const c = await nextCommand();
       if (c === "toggle") slotsOf(layout()) ? this.close() : this.open();
       else if (["left", "right", "up", "down"].includes(c)) this.go(c);
+      else if (/^slot-\d$/.test(c)) this.pick(Number(c.slice(5)));
     } });
     cx.timer.every(300, () => this.tick());
   }
@@ -52,6 +53,13 @@ export default class AgentGrid extends View {
     if (!slots) { run("pane.go", { direction }); return; }
     const to = neighbor(slots, slots.indexOf(focused()?.terminal), direction);
     if (to) this.focus(to);
+  }
+
+  // Command 1 to 4: the grid's agents, or the tabs when the grid is off.
+  pick(n) {
+    const slots = slotsOf(layout());
+    if (!slots) run("tab.select", { index: n });
+    else if (slots[n - 1]) this.focus(slots[n - 1]);
   }
 
   tick() {

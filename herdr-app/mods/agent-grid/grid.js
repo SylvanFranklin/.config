@@ -45,7 +45,7 @@ export function withGrid(root, slots) {
         return {
           id: `agent-grid-slot-${i}`, type: "column", gap: 0, resizable: false,
           children: [
-            { id: `agent-grid-head-${i}`, type: "block", size: { px: 34 }, content: { mod: "agent-grid-head", props: { terminal } } },
+            { id: `agent-grid-head-${i}`, type: "block", size: { px: 34 }, content: { mod: "agent-grid-head", props: { terminal, number: i + 1 } } },
             { id: `agent-grid-term-${i}`, type: "block", content: { terminal } },
           ],
         };
