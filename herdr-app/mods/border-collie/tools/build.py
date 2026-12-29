@@ -10,7 +10,7 @@ FPS=dict(sleep=12)
 ON_TWOS={('black','quirk')}  # the model held each picture for two frames
 SETTLE={}  # {(coat, clip): pose} for a clip that ends a little off its pose
 SLOW=dict(drop=[(5,12),(94,105)])  # stretches played at half speed
-ENDS=dict(stalk='cc',drop='cc',creep='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',patsit='ss',paw='s-',doze='lz',sleep='zz')
+ENDS=dict(stalk='cc',drop='cc',creep='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',paw='s-',doze='lz',sleep='zz')
 def key(f):
     f=f.astype(np.float32)/255
     b=np.concatenate([f[:12].reshape(-1,3),f[:, :12].reshape(-1,3),f[:, -12:].reshape(-1,3)]); bg=np.median(b,0)
@@ -79,7 +79,7 @@ def one(job):
     src,out,clip=job; cv2.setNumThreads(1)
     fps=FPS.get(clip,24); fr=frames(src); step=24/fps
     c=os.path.basename(src).split('_')[0]; art=os.path.join(os.path.dirname(src),'..','grn',c+'_sit.png')
-    if clip in('sit','call','patsit'):
+    if clip in('sit','call'):
         fr,T=register(fr,art)
         if T: print(c,clip,'registered',T,flush=True)
     if (c,clip) in SETTLE:
@@ -106,7 +106,7 @@ def one(job):
             r[...,:3]=np.clip(q*(1+(g-1)*w),0,255).astype(np.uint8)
     sm=[small(r) for r in res]
     s,e=0,len(res)
-    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patsit','patlie'):
+    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patlie'):
         # cut the still head and tail so that the dog reacts at once
         d0=[dif(x,sm[0]) for x in sm]; d1=[dif(x,sm[-1]) for x in sm]
         s=max(0,next((i for i,v in enumerate(d0) if v>3.0),0)-2)
