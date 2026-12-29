@@ -3,6 +3,25 @@
 Use Lua 5.4 or newer and a Raymarch build with the `items` and `search` output modes.
 Remove a top-level Lua file to drop that command.
 
+## Screen Overload
+
+Queue a track in Spotify and run **Screen Overload** (`script:lua:overload`).
+Leave the pointer on the display you want to take over. Every six seconds
+another effect joins in. The octopus gets a coral snake, a candy cane, a
+tentacle, a whip and thirteen birds. Your normal Cursor FX selection stays intact.
+
+At 36 seconds Hemogram opens. At 42 seconds the command brings Spotify forward,
+resumes the current track if paused and opens Bloodrop theater over it.
+Keep the mouse still once the theater opens. Moving it shatters the glass.
+Press Escape or run the command again to cancel the buildup.
+
+Edit the interval or cast in `overload.lua`. The helper in `lib/overload`
+builds on demand with Swift and Blood from the Raymarch checkout in
+`~/raymarch`, including `extensions/cursor-fx`. It needs a built `~/bloodrop`
+and single global shortcuts for `hemogram:open` and `bloodrop:theater`.
+Raymarch needs Accessibility access for the shortcuts and Automation access
+to control Spotify. Bloodrop uses system audio recording access.
+
 ## Tailscale servers
 
 `tailscale-procs.lua` lists the web servers on all online Tailscale computers. Each row
