@@ -17,7 +17,7 @@ import { WIDTH, FLOOR_MS, laneX, reach, glide, part, bezier } from "./wires.js";
 // any agent works, Brown comes to fetch the person.
 const LIE = "lie", SIT = "sit", CROUCH = "crouch", ASLEEP = "asleep";
 const home = {
-  lie: LIE, quirk: LIE, patlie: LIE, sit: SIT, call: SIT, happy: SIT, patsit: SIT, paw: SIT,
+  lie: LIE, quirk: LIE, patlie: LIE, sit: SIT, call: SIT, happy: SIT, paw: SIT,
   stalk: CROUCH, drop: CROUCH, creep: CROUCH, sleep: ASLEEP,
 };
 // All changes of pose go through lying. Backwards, the clip leads back to it.
@@ -32,7 +32,7 @@ const dogsByCoat = {
     rest: { lie: 7, quirk: 1 },
     wait: { sit: 6, call: 1, happy: 0.3 },
     call: { sit: 1.6, call: 2 },
-    onPraise: "patsit", onCommand: "drop", onStart: "stalk", strides: 1, pace: 0.82,
+    onPraise: "paw", onCommand: "drop", onStart: "stalk", strides: 1, pace: 0.82,
   },
   // The youngster: quick, bouncy, loud, tires sooner.
   brown: {
@@ -78,6 +78,7 @@ class Dog {
     this.wish = null;   // one clip to do soon: { clip, until, wait }
     this.play = null;
     this.pace = 1;
+    this.pawUntil = 0;
     this.leaving = false; // the mood changed or somebody asked: go on to the next clip soon
     this.start("lie", 0);
     this.at = Math.floor(Math.random() * this.last); // the dogs never breathe in step
@@ -143,6 +144,7 @@ class Dog {
     const clip = this.plan(now, world), goal = home[clip];
     if (goal === this.pose) {
       if (this.wish?.clip === clip) this.wish = null;
+      if (clip === "paw") { this.pawUntil = now + 1800; return this.start(clip, now, { speed: 1.5 }); }
       // The more agents work, the brisker the dogs walk; never more than a walk.
       const pace = clip === "stalk" || clip === "creep" ? this.nature.pace * (0.95 + 0.05 * Math.min(world.busy, 4)) : 1;
       return this.start(clip, now, { speed: pace });
@@ -157,8 +159,8 @@ class Dog {
     this.pace += (speed - this.pace) * Math.min(1, delta / 250);
     const move = delta * fps * this.pace / 1000;
     if (play.clip === "paw") {
-      // Hold the paw up while the pointer stays; then put it down.
-      const up = this.hovered && this.mood !== "herd" && !this.wish;
+      // Hold the paw up while the pointer stays, or a moment when praised; then put it down.
+      const up = (this.hovered || now < this.pawUntil) && this.mood !== "herd" && !this.wish;
       this.at = Math.max(0, Math.min(this.last, this.at + (up ? move : -move)));
       if (!up && this.at === 0) this.next(now, world);
       return;

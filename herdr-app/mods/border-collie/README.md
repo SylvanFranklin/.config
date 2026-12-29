@@ -28,7 +28,7 @@ Three more wires go from the floor to the lamp on top of the dome (`bulb-off.svg
 2. Motion: Seedance 2.6 on Higgsfield, `omni_reference`, on a #00B140 background. Key art is the start and end image. Footage of real collies is the motion reference.
 3. `uv run --with numpy --with opencv-python-headless --with pillow python tools/build.py <vid dir> <mod dir>`. Name the videos `<coat>_<clip>.mp4`. Put `<coat>_sit.png` in `<vid dir>/../grn`.
 
-The videos are in the Higgsfield library (2026-12-29). Brown has no `patsit` clip: praise plays `happy`.
+The videos are in the Higgsfield library (2026-12-29). No dog has a `patsit` clip: when you praise a sitting dog, Black gives a paw and Brown plays `happy`.
 
 ## Motion references
 
