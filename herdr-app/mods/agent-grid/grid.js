@@ -18,6 +18,9 @@ export function slotsOf(root) {
   return find(root, "work").children.filter(ours).flatMap(terminalsIn);
 }
 
+// False when Herdr took a dead terminal out and left its header behind.
+export const whole = (root, slots) => JSON.stringify(root).split('"agent-grid-head"').length - 1 === slots.length;
+
 const rowsOf = (slots) => slots.length < 3 ? [slots] : [slots.slice(0, 2), slots.slice(2)];
 
 export function withoutGrid(root) {

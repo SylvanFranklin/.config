@@ -4,7 +4,7 @@
 
 import { View, div } from "gpui-kit";
 import { agents, panes, focused, layout, nextCommand, notify, run, checking } from "herdr";
-import { slotsOf, withGrid, withoutGrid, nextSlots, neighbor } from "./grid.js";
+import { slotsOf, whole, withGrid, withoutGrid, nextSlots, neighbor } from "./grid.js";
 
 const FOCUS_MS = 2000; // how long to wait for a focus request to land
 
@@ -13,6 +13,7 @@ export default class AgentGrid extends View {
     this.since = {};      // address -> when its slot was first seen working
     this.sent = {};       // address -> when it started to work while in the grid
     this.want = null;     // { terminal, until }: a focus request under way
+    this.last = null;     // { terminal, index }: the slot that last had the keyboard
     this.pane = undefined; // the tab pane that last had the keyboard
     if (checking()) return;
     cx.spawn(async () => { for (;;) {
@@ -28,7 +29,7 @@ export default class AgentGrid extends View {
   open() {
     const slots = nextSlots([], this.list(), () => false);
     if (!slots.length) { notify({ title: "No agents are running" }); return; }
-    this.since = {}; this.sent = {};
+    this.since = {}; this.sent = {}; this.last = null;
     this.pane = focused()?.pane ?? null;
     run("layout.set", { layout: withGrid(layout(), slots) });
     const here = focused()?.terminal;
@@ -57,11 +58,14 @@ export default class AgentGrid extends View {
     const slots = slotsOf(layout());
     if (!slots) return;
     const now = Date.now(), list = this.list(), at = focused();
+    if (!at?.pane && slots.includes(at?.terminal)) this.last = { terminal: at.terminal, index: slots.indexOf(at.terminal) };
+    // The agent with the keyboard closed: Herdr moved the keyboard to a tab, not the person.
+    const lost = this.last && !(slots.includes(this.last.terminal) && list.some((a) => a.address === this.last.terminal));
 
     if (this.want) {
       if ((at?.terminal === this.want.terminal && !at.pane) || now > this.want.until) this.want = null;
       else run("pane.focus", { terminal: this.want.terminal });
-    } else if (at?.pane) {
+    } else if (at?.pane && !lost) {
       // A tab pane took the keyboard: the sidebar, a new tab, a tab key.
       if (slots.includes(at.terminal)) this.focus(at.terminal);
       else { this.close(at.pane); return; }
@@ -75,16 +79,17 @@ export default class AgentGrid extends View {
         this.since[s] = now;
       }
     }
-    const holder = this.want?.terminal ?? at?.terminal;
+    const holder = this.want?.terminal ?? (lost ? this.last.terminal : at?.terminal);
     // Never swap the slot you may be typing in, except just after you sent it off.
     const free = (s) => now - this.since[s] > 1000 && (s !== holder || now - (this.sent[s] ?? 0) < 5000);
     const next = nextSlots(slots, list, free);
     if (!next.length) { this.close(); return; }
-    if (next.length === slots.length && next.every((s, i) => s === slots[i])) return;
+    const same = whole(layout(), slots) && next.length === slots.length && next.every((s, i) => s === slots[i]);
+    if (same && (!lost || this.want)) return;
     for (const s of Object.keys(this.since)) if (!next.includes(s)) { delete this.since[s]; delete this.sent[s]; }
-    run("layout.set", { layout: withGrid(layout(), next) });
-    const i = slots.indexOf(holder);
-    this.focus(next.includes(holder) ? holder : next[Math.min(Math.max(i, 0), next.length - 1)]);
+    if (!same) run("layout.set", { layout: withGrid(layout(), next) });
+    const i = lost ? this.last.index : Math.max(slots.indexOf(holder), 0);
+    this.focus(next.includes(holder) ? holder : next[Math.min(i, next.length - 1)]);
   }
 
   render() { return div().h(1); }

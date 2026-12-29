@@ -43,13 +43,15 @@ export default class Workflow extends View {
         }
       }
       else if (c === "close-pane") {
-        const current = focused();
+        // An agent in the grid (mods/agent-grid) has no pane of its own: close its tab pane.
+        const at = focused();
+        const current = at?.pane ? at : panes().find(p => at?.terminal && p.terminal === at.terminal);
         if (current?.pane && current.tab) {
           const tabPanes = panes().filter(p => p.tab === current.tab);
           if (tabPanes.some(p => p.pane === current.pane)) {
             if (tabPanes.length === 1) {
               rememberTab(current.tab, tabPanes[0]);
-              run("tab.close", { id: current.tab });
+              run("tab.close", { id: current.tab, ...(at.pane ? {} : { confirmed: true }) });
             }
             else run("pane.close", { pane: current.pane });
           }
