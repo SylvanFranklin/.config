@@ -104,6 +104,7 @@ pick_color = "alt+p"
 "cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
+"bloodrop:theater" = "shift+cmd+n"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"

@@ -117,6 +117,7 @@
   ("⌘ space", "open raymarch (also on the mini)"),
   ("⇧ ⌘ C", "cursor effects menu"),
   ("⇧ ⌘ E", "open Hemogram"),
+  ("⇧ ⌘ N", "toggle Bloodrop theater"),
   ("⌥ ⇧ O", "toggle octopus"),
   ("⌥ ⇧ W", "toggle whip"),
   ("⌥ ⇧ N", "turn off cursor effects"),
