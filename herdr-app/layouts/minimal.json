@@ -14,7 +14,7 @@
           "id": "border-collie",
           "type": "block",
           "size": {
-            "px": 233
+            "px": 246
           },
           "content": {
             "mod": "border-collie"

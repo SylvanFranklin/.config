@@ -3,9 +3,10 @@
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
 // switch, right-click for its menu, drag to reorder.
 
-import { View, div, image, svg } from "gpui-kit";
+import { View, div, image, svg, PathBuilder } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, agents, terminals, focused, setAgentOrder, nextCommand, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
+import { GUTTER, WIDTH, FLOOR_MS, laneX, reach, moving, glide, part, bezier } from "./wires.js"; // a copy of border-collie/wires.js
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -82,6 +83,17 @@ export default class Spaces extends View {
   init(_props, cx) {
     this.agentFolded = new Set();
     this.visibleAgents = [];
+    this.rowAgent = new Map(); // a row drawn just now -> its agent's address
+    this.lanes = {};           // agent address -> its wire's lane, gliding
+    this.wireTick = Date.now();
+    // Wires move for a second when an agent starts or stops; no redraw between.
+    cx.timer.every(40, (cx) => {
+      const now = Date.now(), wires = shared("wires") ?? {}, delta = Math.min(200, now - this.wireTick);
+      this.wireTick = now;
+      const gliding = glide(this.lanes, wires, delta);
+      if (gliding || this.wasMoving || Object.values(wires).some(w => moving(w, now))) cx.notify();
+      this.wasMoving = gliding || Object.values(wires).some(w => moving(w, now));
+    });
     cx.spawn(async () => { for (;;) {
       const command = await nextCommand();
       if (command === "next" && this.visibleAgents.length) {
@@ -504,6 +516,7 @@ export default class Spaces extends View {
         .when(subs.length > 0, el => el.child(div().id(`fold-${a.address}`).px(3).text_color(t.dim)
           .on_click((_e, cx) => { cx.stop_propagation(); this.agentFolded.has(a.address) ? this.agentFolded.delete(a.address) : this.agentFolded.add(a.address); cx.notify(); })
           .child(svg(`mods/workspace-chrome/chevron-${this.agentFolded.has(a.address) ? "right" : "down"}.svg`).size(11))));
+      this.rowAgent.set(row, a.address);
       if (this.agentFolded.has(a.address)) return [row];
       return [row, ...subs.map(({ terminal: k, lines }) => {
         const status = this.agentStatuses.get(k.address) ?? k.status;
@@ -547,6 +560,54 @@ export default class Spaces extends View {
       .when(Boolean(where), (el) => el.child(div().min_w(0).truncate().child(where)))
       .when(g.ahead > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`\u2191${g.ahead}`)))
       .when(g.behind > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`\u2193${g.behind}`)));
+  }
+
+  // A wire for each agent that works: set where it goes, and drop it once it is back at the floor.
+  plugIn(list, collapsed) {
+    const now = Date.now(), old = shared("wires") ?? {}, wires = {};
+    const working = new Set(collapsed ? [] : agents().filter(a => a.status === "working").map(a => a.address));
+    const at = new Map();
+    list.forEach((el, i) => { if (this.rowAgent.has(el)) at.set(this.rowAgent.get(el), i); });
+    for (const [address, i] of at) {
+      const wire = old[address], on = working.has(address);
+      if (!wire && !on) continue;
+      const len = Math.min(900, 160 + 45 * (i + 1));
+      if (!wire) wires[address] = { at: now, len };
+      // Turn round where it is now, so that it never jumps.
+      else if (on && wire.off != null) wires[address] = { at: now - reach(wire, now), len: wire.len };
+      else if (!on && wire.off == null) wires[address] = { off: now - (FLOOR_MS + wire.len - reach(wire, now)), len: wire.len };
+      else if (on || reach(wire, now) > 0) wires[address] = wire;
+    }
+    // The upper the row, the more to the inside its lane: no wire crosses another.
+    const order = [...at.keys()].filter(address => wires[address]), n = order.length;
+    order.forEach((address, i) => { wires[address] = { ...wires[address], q: (n - 1 - i) * Math.min(1, 4 / Math.max(1, n - 1)) }; });
+    if (JSON.stringify(wires) !== JSON.stringify(old)) setShared("wires", wires);
+    glide(this.lanes, wires, 0);
+    return order.map(address => ({ address, wire: wires[address], row: at.get(address), lane: this.lanes[address] }));
+  }
+
+  // The pieces of wire beside row `i` (-1: the header above the list).
+  wirePieces(wires, i, t) {
+    const now = Date.now(), left = WIDTH - GUTTER, high = i < 0 ? 31 : 30;
+    const pieces = wires.filter(w => w.row >= i).flatMap(({ address, wire, row, lane }) => {
+      const share = (reach(wire, now) - FLOOR_MS) / wire.len * (row + 2) - (i + 1);
+      if (share <= 0) return [];
+      const x = laneX(lane) - left, bend = i < 0 ? 0 : i % 2 ? -2.2 : 2.2;
+      const line = part(row === i
+        ? [...bezier([x, 0], [x + bend, high * 0.3], [x, high * 0.5], [9, high * 0.5], 28)]
+        : Array.from({ length: 19 }, (_, k) => [x + bend * Math.sin(Math.PI * k / 18), high * k / 18]), share);
+      const draw = (width, color) => {
+        const p = PathBuilder.stroke(width);
+        line.forEach(([px, py], k) => p[k ? "line_to" : "move_to"](`${px / GUTTER * 100}%`, `${py / high * 100}%`));
+        return globalThis.window.paint_path(p.build(), color).absolute().top(0).left(0).size_full();
+      };
+      const live = wire.off == null && !moving(wire, now);
+      return [draw(3, t.input), live
+        ? div().id(`current-${address}-${i}`).absolute().top(0).left(0).size_full().loop("opacity", { from: 0.35, to: 1, period: 1800 }).child(draw(1.3, t.working))
+        : draw(1.3, t.working),
+        ...(row === i && share >= 1 ? [div().absolute().left(3).top("50%").mt(-3.5).w(7).h(7).rounded(2).bg(t.working)] : [])];
+    });
+    return div().absolute().top(0).bottom(0).right(i < 0 ? 0 : -GUTTER).w(GUTTER).children(pieces);
   }
 
   row({ w, i, g, tree }, t) {
@@ -636,7 +697,10 @@ export default class Spaces extends View {
     }
     if (changed) setShared("space.colors", kept);
     this.prepareAgents(this.ordered());
-    const list = this.grouped(t, collapsed);
+    this.rowAgent.clear();
+    const rows = this.grouped(t, collapsed);
+    const wires = this.plugIn(rows, collapsed);
+    const list = collapsed ? rows : rows.map((el, i) => div().relative().flex_none().w_full().child(el).child(this.wirePieces(wires, i, t)));
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;
     if (active !== this.revealed || this.activeAt !== this.revealedAt) {
@@ -645,12 +709,13 @@ export default class Spaces extends View {
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
-      .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
+      .child(h_flex().relative().h(31).flex_none().pl(16).pr(GUTTER + 2).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         .when(!collapsed, el => el.child("Spaces"))
         .child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
-          .on_click(() => run("space.new")).child(svg("mods/workspace-chrome/plus.svg").size(14))))
-      .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scroll().track_scroll(this.scroll)
+          .on_click(() => run("space.new")).child(svg("mods/workspace-chrome/plus.svg").size(14)))
+        .when(!collapsed, el => el.child(this.wirePieces(wires, -1, t))))
+      .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).when(!collapsed, el => el.pr(GUTTER)).pb(14).overflow_y_scroll().track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
         .on_mouse_up("left", (_e, cx) => { this.pressed = null; cx.notify(); })

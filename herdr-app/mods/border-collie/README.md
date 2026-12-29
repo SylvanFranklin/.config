@@ -14,6 +14,13 @@ A dog leaves a clip only at a step that shows the rest pose. To react soon, it p
 
 Click or Command Y: go to the agent that needs you, and praise the dogs. Hover on a sitting dog: paw. Shift-click: change dogs.
 
+## Dome and wires
+
+`dome-back.svg` is the far glass. `dome-front.svg` is the sheen, the rim and the floor. The dogs are between them.
+A wire goes from the floor to each agent that works. It grows when the agent starts and goes back when it stops.
+This mod draws the wires to the sidebar's right edge. `spaces-agents` draws the rest and owns the state, `shared("wires")`.
+`wires.js` is the same file in both mods. Change both copies.
+
 ## Make the clips again
 
 1. Key art: GPT Image 2.6 on Higgsfield, from photos of the real dogs. Poses: lie, sit, crouch, paw, sleep.

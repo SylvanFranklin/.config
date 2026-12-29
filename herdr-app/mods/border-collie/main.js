@@ -1,7 +1,8 @@
-import { View, div, image } from "gpui-kit";
+import { View, div, image, PathBuilder } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { agents, nextCommand, run, window } from "herdr";
+import { agents, nextCommand, run, shared, theme, window } from "herdr";
 import clips from "./clips.js";
+import { WIDTH, FLOOR_MS, laneX, reach, glide, part, bezier } from "./wires.js";
 
 // Two border collies that live by what the agents do. Each dog rests in one of
 // four poses (lie, sit, crouch, asleep). Every clip starts and ends in a pose,
@@ -45,11 +46,13 @@ const dogsByCoat = {
 };
 
 const coatOrder = ["black", "brown", "both"]; // Shift-click cycles; kept in localStorage.
-const size = 175;                // the dog's box
-const canvas = 219;              // a clip's canvas, 440 px: room for tails and leaps
+// The stage, seen flat from the side: a floor under a glass dome (dome-*.svg).
+const height = 246;              // the block, as in the layout
+const floorTop = 202, floorBottom = 211;
+const canvas = 205;              // a clip's canvas, 440 px: room for tails and leaps
 const scale = canvas / 440;
-const inset = (canvas - size) / 2;
-const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
+const feet = 379 * scale;        // where the paws stand in the canvas
+const apart = 42;                // how far the back dog stands from the front one
 const tickMs = 41;
 const blendMs = 160;
 const hurried = 1.6;              // a dog that must leave a clip plays on this much faster
@@ -212,6 +215,7 @@ export default class BorderCollie extends View {
     this.now = 0;        // a clock that stops while the window is hidden
     this.lastTick = Date.now();
     this.drawn = "";
+    this.lanes = {};     // agent address -> its wire's lane, gliding
     this.before = null;  // each agent's status at the last look
     // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
     cx.spawn(async (cx) => {
@@ -271,7 +275,10 @@ export default class BorderCollie extends View {
     this.now += delta;
     const world = this.watch(), dogs = this.shownDogs();
     for (const dog of dogs) dog.step(this.now, delta, world);
-    const key = dogs.map(d => `${d.play.clip}${d.frame()}${d.under ? this.now : ""}`).join();
+    const wires = shared("wires") ?? {}, real = Date.now();
+    glide(this.lanes, wires, delta);
+    const key = dogs.map(d => `${d.play.clip}${d.frame()}${d.under ? this.now : ""}`).join()
+      + Object.entries(wires).map(([address, w]) => `${Math.min(FLOOR_MS, reach(w, real))}/${this.lanes[address]?.toFixed(2)}`).join();
     const changed = key !== this.drawn;
     this.drawn = key;
     return changed;
@@ -286,28 +293,54 @@ export default class BorderCollie extends View {
     localStorage.setItem("coat", this.coat);
     cx.notify();
   }
+  // The wires under the floor: out of a socket, round to the right edge, down to the list.
+  wires(t) {
+    const now = Date.now(), wires = shared("wires") ?? {};
+    glide(this.lanes, wires, 0);
+    return Object.entries(wires).flatMap(([address, wire]) => {
+      const q = this.lanes[address], from = 226 - q * 17, x = laneX(q), y = 219 + q * 4.2;
+      const bend = Math.min(14, height - y - 1);
+      const points = [
+        ...bezier([from, floorBottom + 2], [from, y + 3], [from + 4, y + 1], [from + 10, y], 16),
+        ...bezier([from + 10, y], [from + 18, y - 2], [x - 12, y + 1.5], [x - 6, y], 16).slice(1),
+        ...bezier([x - 6, y], [x - 1, y], [x, y + 2], [x, y + bend * 0.6], 14).slice(1), [x, height],
+      ];
+      const line = part(points, reach(wire, now) / FLOOR_MS);
+      const draw = (width, color) => {
+        const p = PathBuilder.stroke(width);
+        line.forEach(([px, py], k) => p[k ? "line_to" : "move_to"](`${px / WIDTH * 100}%`, `${py / height * 100}%`));
+        return globalThis.window.paint_path(p.build(), color).absolute().top(0).left(0).size_full();
+      };
+      const live = wire.off == null && now - wire.at >= FLOOR_MS + wire.len;
+      return [draw(3, t.input),
+        live ? div().id(`current-${address}`).absolute().top(0).left(0).size_full().loop("opacity", { from: 0.35, to: 1, period: 1800 }).child(draw(1.3, t.working)) : draw(1.3, t.working),
+        div().absolute().left(from - 3.5).top(floorBottom - 1).w(7).h(4).rounded(1).bg(t.working)];
+    });
+  }
+
   /** @param {import("gpui-kit").Context} cx */
   render(cx) {
     const needy = neediestAgent();
     const both = this.coat === "both";
-    // Back to front. The box holds the whole pair, so centering it centers both dogs.
-    const w = size + (both ? offset.x : 0), h = size + (both ? offset.y : 0);
-    const place = dog => !both ? { x: 0, y: 0 } : dog.coat === "brown" ? { x: offset.x, y: 0 } : { x: 0, y: offset.y };
-    return v_flex().id("border-collie").size_full().items_center().justify_center()
+    const place = dog => (WIDTH - canvas) / 2 + (!both ? 0 : dog.coat === "brown" ? apart / 2 : -apart / 2);
+    const glass = side => image(`mods/border-collie/dome-${side}.svg`).absolute().top(0).left(0).w(WIDTH).h(height);
+    return v_flex().id("border-collie").relative().size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
       // The agent is read again at click time: the list can change after render.
       .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
       .on_hover((inside) => {
         for (const dog of Object.values(this.dogs)) dog.hover(inside, this.now);
       })
-      .child(div().relative().w(w).h(h).children(this.shownDogs().flatMap(dog => {
-        const { x, y } = place(dog);
+      // Back to front: the far glass, the dogs, the near glass with its sheen and the floor, the wires.
+      .child(div().relative().flex_none().w(WIDTH).h(height).child(glass("back")).children(this.shownDogs().flatMap(dog => {
+        const x = place(dog), y = floorTop - feet + 1;
         return dog.layers(this.now).map(([name, frame, opacity]) => {
           const clip = dog.clips[name];
           return image(`mods/border-collie/${dog.coat}/${name}/${String(frame).padStart(3, "0")}.webp`)
-            .absolute().left(x - inset + clip.x * scale).top(y - inset + clip.y * scale)
+            .absolute().left(x + clip.x * scale).top(y + clip.y * scale)
             .w(clip.w * scale).h(clip.h * scale).opacity(opacity);
         });
-      })));
+      })).child(glass("front")))
+      .child(div().absolute().top(0).right(0).w(WIDTH).h(height).children(this.wires(theme())));
   }
 }
