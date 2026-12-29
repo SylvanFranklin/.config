@@ -75,3 +75,6 @@ herdr/*
 # Secrets
 /porkbun-cli/config.json
 /vivaldi/backups/Preferences-*.json
+
+# Higgsfield login
+/higgsfield/
