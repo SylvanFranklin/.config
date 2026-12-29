@@ -4,13 +4,13 @@ Two dogs in the sidebar. They act on the state of the agents. `main.js` holds th
 
 | Agents | Black | Brown |
 |---|---|---|
-| working | stalks, drops, trots, sometimes runs | runs often, trots, stalks |
+| working | stalks low and slow, drops flat | stalks low, creeps forward with lighter steps |
 | blocked | stares, taps with a paw | barks |
 | done | shakes off, sits and waits | play bow, sits and waits |
 | idle | watches, yawns; sleeps after 4 min | restless, scratches; sleeps after 2.5 min |
 
 With both dogs shown, Black stays with the flock while an agent works. Brown comes to you for a blocked or done agent.
-A dog leaves a clip only at a step that shows the rest pose. To react soon, it plays faster to that step. Trot and run repeat one stride (`loop`) a few times. The pace goes up with the number of working agents.
+A dog leaves a clip only at a step that shows the rest pose. To react soon, it plays faster to that step. The creep repeats one stride (`loop`) a few times. More working agents make the walk slightly brisker. The dogs never trot or run.
 
 Click or Command Y: go to the agent that needs you, and praise the dogs. Hover on a sitting dog: paw. Shift-click: change dogs.
 
@@ -24,5 +24,5 @@ The videos are in the Higgsfield library (2026-12-29). Brown has no `patsit` cli
 
 ## Motion references
 
-- "Border Collie Meg 12months working/training", David Nevin, https://www.youtube.com/watch?v=vsklYCvacA8, CC BY: stalk, drop, rise, trot, run.
+- "Border Collie Meg 12months working/training", David Nevin, https://www.youtube.com/watch?v=vsklYCvacA8, CC BY: stalk, creep, drop, rise.
 - Mixkit 50679, Mixkit License: lie to sit.

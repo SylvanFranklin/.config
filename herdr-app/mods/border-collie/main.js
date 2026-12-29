@@ -7,7 +7,7 @@ import clips from "./clips.js";
 // four poses (lie, sit, crouch, asleep). Every clip starts and ends in a pose,
 // so clips join without a jump. README.md tells how the clips are made.
 //
-//   working  herd: stalk with "eye", drop, trot, run
+//   working  herd: stalk low with "eye", creep forward, drop
 //   blocked  call the person: Brown barks, Black stares and taps with a paw
 //   done     celebrate, then sit and wait; lie down when nobody comes
 //   idle     lie and watch, yawn or scratch; then fall asleep
@@ -17,7 +17,7 @@ import clips from "./clips.js";
 const LIE = "lie", SIT = "sit", CROUCH = "crouch", ASLEEP = "asleep";
 const home = {
   lie: LIE, quirk: LIE, patlie: LIE, sit: SIT, call: SIT, happy: SIT, patsit: SIT, paw: SIT,
-  stalk: CROUCH, drop: CROUCH, trot: CROUCH, run: CROUCH, sleep: ASLEEP,
+  stalk: CROUCH, drop: CROUCH, creep: CROUCH, sleep: ASLEEP,
 };
 // All changes of pose go through lying. Backwards, the clip leads back to it.
 const fromLie = { [CROUCH]: "rise", [SIT]: "up", [ASLEEP]: "doze" };
@@ -27,20 +27,20 @@ const dogsByCoat = {
   // The old hand: calm, slow, strong eye, sleeps late.
   black: {
     speed: 0.95, sleepAfter: 4 * minute, giveUpAfter: 6 * minute,
-    herd: ({ busy, long }) => ({ stalk: 6, drop: long ? 4 : 2.5, trot: 1.5 + 0.5 * busy, run: 0.3 + 0.4 * (busy - 1) }),
+    herd: ({ busy, long }) => ({ stalk: 6, creep: 2 + busy, drop: long ? 2 : 1 }),
     rest: { lie: 7, quirk: 1 },
     wait: { sit: 6, call: 1, happy: 0.3 },
     call: { sit: 1.6, call: 2 },
-    onPraise: "patsit", onCommand: "drop", onStart: "trot", strides: 2,
+    onPraise: "patsit", onCommand: "drop", onStart: "stalk", strides: 1, pace: 0.82,
   },
   // The youngster: quick, bouncy, loud, tires sooner.
   brown: {
     speed: 1.08, sleepAfter: 2.5 * minute, giveUpAfter: 3 * minute,
-    herd: ({ busy, long }) => ({ stalk: 3, drop: long ? 2 : 0.8, trot: 1.5, run: 1 + busy }),
+    herd: ({ busy, long }) => ({ stalk: 3, creep: 4 + busy, drop: long ? 1 : 0.5 }),
     rest: { lie: 3, quirk: 1.4 },
     wait: { sit: 4, happy: 1.2, call: 0.4 },
     call: { sit: 0.8, call: 2.4 },
-    onPraise: "happy", onCommand: "run", onStart: "run", strides: 4,
+    onPraise: "happy", onCommand: "creep", onStart: "creep", strides: 3, pace: 0.8,
   },
 };
 
@@ -139,8 +139,8 @@ class Dog {
     const clip = this.plan(now, world), goal = home[clip];
     if (goal === this.pose) {
       if (this.wish?.clip === clip) this.wish = null;
-      // The more agents work, the faster the dogs run.
-      const pace = clip === "run" || clip === "trot" ? 0.88 + 0.07 * Math.min(world.busy, 4) : 1;
+      // The more agents work, the brisker the dogs walk; never more than a walk.
+      const pace = clip === "stalk" || clip === "creep" ? this.nature.pace * (0.95 + 0.05 * Math.min(world.busy, 4)) : 1;
       return this.start(clip, now, { speed: pace });
     }
     if (this.pose === LIE) this.start(fromLie[goal], now, { to: goal, speed: 1.25 });

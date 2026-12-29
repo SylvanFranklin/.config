@@ -8,9 +8,9 @@ from concurrent.futures import ProcessPoolExecutor
 SIZE=440
 FPS=dict(sleep=12)
 ON_TWOS={('black','quirk')}  # the model held each picture for two frames
-SETTLE={('brown','run'):'crouch'}
+SETTLE={}  # {(coat, clip): pose} for a clip that ends a little off its pose
 SLOW=dict(drop=[(5,12),(94,105)])  # stretches played at half speed
-ENDS=dict(stalk='cc',drop='cc',run='cc',trot='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',patsit='ss',paw='s-',doze='lz',sleep='zz')
+ENDS=dict(stalk='cc',drop='cc',creep='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',patsit='ss',paw='s-',doze='lz',sleep='zz')
 def key(f):
     f=f.astype(np.float32)/255
     b=np.concatenate([f[:12].reshape(-1,3),f[:, :12].reshape(-1,3),f[:, -12:].reshape(-1,3)]); bg=np.median(b,0)
@@ -106,7 +106,7 @@ def one(job):
             r[...,:3]=np.clip(q*(1+(g-1)*w),0,255).astype(np.uint8)
     sm=[small(r) for r in res]
     s,e=0,len(res)
-    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patsit','patlie','run','trot'):
+    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patsit','patlie'):
         # cut the still head and tail so that the dog reacts at once
         d0=[dif(x,sm[0]) for x in sm]; d1=[dif(x,sm[-1]) for x in sm]
         s=max(0,next((i for i,v in enumerate(d0) if v>3.0),0)-2)
@@ -123,7 +123,7 @@ def one(job):
     os.makedirs(out,exist_ok=True)
     for i,r in enumerate(kr): Image.fromarray(r[y0:y1,x0:x1]).save(f'{out}/{i:03d}.webp',quality=86,method=5)
     more={}
-    if clip in('run','trot'):
+    if clip=='creep':
         d,a,b=cycle(sm); print(c,clip,'stride',a,b,'seam',round(float(d),2),'of a step',flush=True)
         if d<0.9: more=dict(loop=[a,b])
     return out,clip,dict(**more,fps=fps,x=x0,y=y0,w=x1-x0,h=y1-y0,seq=seq,exits=exits),sm[0],sm[-1],(s,e,len(sm),len(keep))
