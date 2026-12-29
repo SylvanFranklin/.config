@@ -1,2 +1,3 @@
 * linguist-language=HolyC
 herdr-app/settings.json filter=herdr-zoom
+herdr-app/layouts/minimal.json filter=herdr-grid

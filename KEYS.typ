@@ -108,6 +108,8 @@
   ("⌘ G", "herdr: lazyjj for jj, lazygit for git; tern: lazygit"),
   ("⌘ ⇧ G", "open github"),
   ("⌘ H", "open home space"),
+  ("⌘ J", "herdr: agent grid on / off"),
+  ("⌥ ⌘ arrows", "herdr: move between panes or grid agents"),
   ("⌘ L", "go to last space"),
   ("⌘ M", "hide tab"),
   ("⌘ P", "pi tab"),

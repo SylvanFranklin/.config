@@ -80,6 +80,13 @@
     "cmd-ctrl-alt-shift-9": "agent.select:9",
     "cmd-l": "workflow.last-space"
   },
+  "layout:minimal": {
+    "cmd-j": "agent-grid.toggle",
+    "cmd-alt-left": "agent-grid.left",
+    "cmd-alt-right": "agent-grid.right",
+    "cmd-alt-up": "agent-grid.up",
+    "cmd-alt-down": "agent-grid.down"
+  },
   "terminal": {
     "cmd-c": "terminal.copy",
     "cmd-v": "terminal.paste",

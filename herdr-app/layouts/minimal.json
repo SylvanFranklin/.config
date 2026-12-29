@@ -13,11 +13,11 @@
         {
           "id": "border-collie",
           "type": "block",
-          "size": {
-            "px": 278
-          },
           "content": {
             "mod": "border-collie"
+          },
+          "size": {
+            "px": 278
           }
         },
         {
@@ -33,7 +33,7 @@
         }
       ],
       "size": {
-        "px": 268
+        "px": 278
       },
       "min": 44,
       "max": 480,
@@ -110,13 +110,23 @@
           "gap": 0
         },
         {
-          "id": "workflow-commands",
+          "id": "agent-grid-commands",
           "type": "block",
+          "content": {
+            "mod": "agent-grid"
+          },
           "size": {
             "px": 1
-          },
+          }
+        },
+        {
+          "id": "workflow-commands",
+          "type": "block",
           "content": {
             "mod": "workflow"
+          },
+          "size": {
+            "px": 1
           }
         }
       ],
@@ -124,25 +134,25 @@
     }
   ],
   "background": "canvas",
-  "terminal_padding": [
-    0,
-    0
-  ],
-  "titlebar": "none",
-  "traffic_lights": [
-    -100,
-    -100
-  ],
   "theme": "ghostty-black",
   "font": "Menlo",
   "font_size": 25,
   "ui_font": "Menlo",
+  "terminal_padding": [
+    0,
+    0
+  ],
   "terminal_opacity": 1,
+  "gap": 12,
   "divider": {
     "width": 1,
     "color": "chrome",
     "hover": "chrome",
     "active": "chrome"
   },
-  "gap": 12
+  "titlebar": "none",
+  "traffic_lights": [
+    -100,
+    -100
+  ]
 }
