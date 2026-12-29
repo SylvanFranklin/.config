@@ -1,0 +1,26 @@
+# Border collie
+
+Two dogs in the sidebar. They act on the state of the agents. `main.js` holds the behavior, `clips.js` the clip data.
+
+| Agents | Black | Brown |
+|---|---|---|
+| working | stalks, drops, sometimes gallops | gallops a lot, stalks |
+| blocked | stares, taps with a paw | barks |
+| done | shakes off, sits and waits | play bow, sits and waits |
+| idle | watches, yawns; sleeps after 4 min | restless, scratches; sleeps after 2.5 min |
+
+With both dogs shown, Black stays with the flock while an agent works. Brown comes to you for a blocked or done agent.
+Click or Command Y: go to the agent that needs you, and praise the dogs. Hover on a sitting dog: paw. Shift-click: change dogs.
+
+## Make the clips again
+
+1. Key art: GPT Image 2.6 on Higgsfield, from photos of the real dogs. Poses: lie, sit, crouch, paw, sleep.
+2. Motion: Seedance 2.6 on Higgsfield, `omni_reference`, on a #00B140 background. Key art is the start and end image. Footage of real collies is the motion reference.
+3. `uv run --with numpy --with opencv-python-headless --with pillow python tools/build.py <vid dir> <mod dir>`. Name the videos `<coat>_<clip>.mp4`. Put `<coat>_sit.png` in `<vid dir>/../grn`.
+
+The videos are in the Higgsfield library (2026-12-29).
+
+## Motion references
+
+- "Border Collie Meg 12months working/training", David Nevin, https://www.youtube.com/watch?v=vsklYCvacA8, CC BY: stalk, drop, rise, gallop.
+- Mixkit 50679, Mixkit License: lie to sit.

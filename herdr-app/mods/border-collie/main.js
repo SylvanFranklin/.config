@@ -1,0 +1,304 @@
+import { View, div, image } from "gpui-kit";
+import { v_flex } from "gpui-base";
+import { agents, nextCommand, run, window } from "herdr";
+import clips from "./clips.js";
+
+// Two border collies that live by what the agents do. Each dog rests in one of
+// four poses (lie, sit, crouch, asleep). Every clip starts and ends in a pose,
+// so clips join without a jump. README.md tells how the clips are made.
+//
+//   working  herd: stalk with "eye", drop, cast off on a gallop
+//   blocked  call the person: Brown barks, Black stares and taps with a paw
+//   done     celebrate, then sit and wait; lie down when nobody comes
+//   idle     lie and watch, yawn or scratch; then fall asleep
+//
+// With both dogs shown they share the work: Black stays with the flock while
+// any agent works, Brown comes to fetch the person.
+const LIE = "lie", SIT = "sit", CROUCH = "crouch", ASLEEP = "asleep";
+const home = {
+  lie: LIE, quirk: LIE, patlie: LIE, sit: SIT, call: SIT, happy: SIT, patsit: SIT, paw: SIT,
+  stalk: CROUCH, drop: CROUCH, run: CROUCH, sleep: ASLEEP,
+};
+// All changes of pose go through lying. Backwards, the clip leads back to it.
+const fromLie = { [CROUCH]: "rise", [SIT]: "up", [ASLEEP]: "doze" };
+
+const minute = 60000;
+const dogsByCoat = {
+  // The old hand: calm, slow, strong eye, sleeps late.
+  black: {
+    speed: 0.95, lag: 260, sleepAfter: 4 * minute, giveUpAfter: 6 * minute,
+    herd: ({ busy, long }) => ({ stalk: 6, drop: long ? 4 : 2.5, run: 0.6 + 0.5 * (busy - 1) }),
+    rest: { lie: 7, quirk: 1 },
+    wait: { sit: 6, call: 1, happy: 0.3 },
+    call: { sit: 1.6, call: 2 },
+    onPraise: "patsit", onCommand: "drop",
+  },
+  // The youngster: quick, bouncy, loud, tires sooner.
+  brown: {
+    speed: 1.12, lag: 0, sleepAfter: 2.5 * minute, giveUpAfter: 3 * minute,
+    herd: ({ busy, long }) => ({ stalk: 3, drop: long ? 2 : 0.8, run: 2 + busy }),
+    rest: { lie: 3, quirk: 1.4 },
+    wait: { sit: 4, happy: 1.2, call: 0.4 },
+    call: { sit: 0.8, call: 2.4 },
+    onPraise: "happy", onCommand: "run",
+  },
+};
+// Black's gallop ends flat on the belly; the second half of the drop gets it up.
+const followUp = { black: { run: { clip: "drop", at: 70 } }, brown: {} };
+
+const coatOrder = ["black", "brown", "both"]; // Shift-click cycles; kept in localStorage.
+const size = 175;                // the dog's box
+const canvas = 219;              // a clip's canvas, 440 px: room for tails and leaps
+const scale = canvas / 440;
+const inset = (canvas - size) / 2;
+const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
+const tickMs = 41;
+const blendMs = 140;
+const urgency = { blocked: 2, done: 1 };
+
+function pick(weights, avoid) {
+  const list = Object.entries(weights).filter(([name, w]) => w > 0 && name !== avoid);
+  let at = Math.random() * list.reduce((sum, [, w]) => sum + w, 0);
+  for (const [name, w] of list) if ((at -= w) <= 0) return name;
+  return list[0][0];
+}
+
+class Dog {
+  constructor(coat) {
+    this.coat = coat;
+    this.clips = clips[coat];
+    this.nature = dogsByCoat[coat];
+    this.pose = LIE;
+    this.mood = "rest";
+    this.moodAt = 0;
+    this.hovered = false;
+    this.wish = null;   // one clip to do soon: { clip, until, wait }
+    this.play = null;
+    this.start("lie", 0);
+    this.at = Math.floor(Math.random() * this.last); // the dogs never breathe in step
+  }
+  get last() { return this.clips[this.play.clip].seq.length - 1; }
+
+  start(clip, now, { back = false, at = null, speed = 1, to = home[clip] } = {}) {
+    if (this.play) this.under = { ...this.shown(), until: now + blendMs };
+    const last = this.clips[clip].seq.length - 1;
+    this.play = { clip, back, to, speed: speed * this.nature.speed * (0.95 + Math.random() * 0.1) };
+    this.at = at ?? (back ? last : 0);
+    this.startedAt = now;
+  }
+  setMood(mood, now) {
+    if (mood === this.mood) return;
+    this.mood = mood;
+    this.moodAt = now;
+    this.hurry(now, 900 + this.nature.lag);
+  }
+  // Leave the clip at the next step near the rest pose, or at the deadline.
+  hurry(now, wait) { this.leaveBy = Math.min(this.leaveBy ?? Infinity, now + wait); }
+  ask(clip, now, wait, life = 9000) {
+    this.wish = { clip, until: now + life };
+    this.hurry(now, wait + this.nature.lag);
+  }
+  command(now) {
+    if (this.pose === ASLEEP || this.play.to === ASLEEP) return this.wake(now);
+    this.ask({ [LIE]: "patlie", [SIT]: this.nature.onPraise, [CROUCH]: this.nature.onCommand }[this.pose], now, 120, 3000);
+  }
+  wake(now) { this.moodAt = now; this.hurry(now, 100); }
+  hover(inside, now) {
+    this.hovered = inside;
+    if (inside && this.pose === SIT && this.play.to === SIT && this.play.clip === "sit") this.hurry(now, 200 + this.nature.lag);
+  }
+
+  // Which pose the mood wants, and which clip there comes next.
+  plan(now, world) {
+    const age = now - this.moodAt;
+    if (this.wish && now > this.wish.until) this.wish = null;
+    if (this.wish) return this.wish.clip;
+    const { nature } = this, before = this.play.clip;
+    const once = name => (before === name ? name : null); // no trick twice in a row
+    const choose = weights => pick(weights, before === "stalk" || before === "sit" || before === "lie" ? null : once(before));
+    if (this.mood === "herd") return choose(nature.herd(world));
+    if (this.mood === "call") {
+      // Ask often at first, then keep watch lying down and ask now and then.
+      if (age > nature.giveUpAfter) return choose({ lie: 6, quirk: 1, call: 1 });
+      return choose(nature.call);
+    }
+    if (this.mood === "wait") {
+      if (age > nature.giveUpAfter) return choose({ lie: 6, quirk: 1 });
+      return choose(nature.wait);
+    }
+    if (age > nature.sleepAfter) return "sleep";
+    return choose(nature.rest);
+  }
+  next(now, world) {
+    this.leaveBy = null;
+    this.pose = this.play.to;
+    const more = followUp[this.coat][this.play.clip];
+    if (more) return this.start(more.clip, now, { at: more.at });
+    if (this.hovered && this.pose === SIT && !this.wish) return this.start("paw", now, { speed: 1.5 });
+    const clip = this.plan(now, world), goal = home[clip];
+    if (goal === this.pose) {
+      if (this.wish?.clip === clip) this.wish = null;
+      return this.start(clip, now);
+    }
+    if (this.pose === LIE) this.start(fromLie[goal], now, { to: goal, speed: 1.25 });
+    else this.start(fromLie[this.pose], now, { to: LIE, back: true, speed: this.pose === ASLEEP ? 1.8 : 1.5 });
+  }
+  step(now, delta, world) {
+    const { play } = this, { fps, exits } = this.clips[play.clip];
+    const move = delta * fps * play.speed / 1000;
+    if (play.clip === "paw") {
+      // Hold the paw up while the pointer stays; then put it down.
+      const up = this.hovered && this.mood !== "herd" && !this.wish;
+      this.at = Math.max(0, Math.min(this.last, this.at + (up ? move : -move)));
+      if (!up && this.at === 0) this.next(now, world);
+      return;
+    }
+    this.at += play.back ? -move : move;
+    if (play.back ? this.at < 0 : this.at > this.last + 0.99) return this.next(now, world);
+    // Only a clip that stays in its pose can stop early.
+    if (this.leaveBy != null && home[play.clip] && !followUp[this.coat][play.clip]
+      && (now >= this.leaveBy || (now - this.startedAt > 200 && exits.includes(Math.floor(this.at))))) this.next(now, world);
+  }
+  frame(ahead = 0) {
+    const clip = this.clips[this.play.clip];
+    const i = Math.floor(this.at) + (this.play.back ? -ahead : ahead);
+    return clip.seq[Math.max(0, Math.min(this.last, i))];
+  }
+  shown(ahead = 0) { return { clip: this.play.clip, frame: this.frame(ahead) }; }
+  // What to draw, back to front: [clip, frame, opacity].
+  layers(now) {
+    const top = this.shown(), out = [];
+    let opacity = 1;
+    if (this.under && now < this.under.until) {
+      out.push([this.under.clip, this.under.frame, 1]);
+      opacity = Math.max(0.05, 1 - (this.under.until - now) / blendMs);
+    } else this.under = null;
+    // Load the frames to come, so that none flashes in late.
+    const seen = new Set([top.frame]);
+    for (let n = 1; n <= 5; n++) {
+      const { clip, frame } = this.shown(n);
+      if (!seen.has(frame)) { seen.add(frame); out.push([clip, frame, 0]); }
+    }
+    out.push([top.clip, top.frame, opacity]);
+    return out;
+  }
+}
+
+// The agent that needs the person most: blocked before done, then the latest change.
+function neediestAgent() {
+  return agents()
+    .filter(a => urgency[a.status])
+    .sort((a, b) => urgency[b.status] - urgency[a.status] || b.seq - a.seq)[0] ?? null;
+}
+function goToNeediest() {
+  const agent = neediestAgent();
+  if (agent) run("agent.focus", { terminal: agent.address });
+}
+
+export default class BorderCollie extends View {
+  init(_props, cx) {
+    this.dogs = { black: new Dog("black"), brown: new Dog("brown") };
+    const saved = localStorage.getItem("coat");
+    this.coat = coatOrder.includes(saved) ? saved : "black";
+    this.now = 0;        // a clock that stops while the window is hidden
+    this.lastTick = Date.now();
+    this.drawn = "";
+    this.before = null;  // each agent's status at the last look
+    // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
+    cx.spawn(async (cx) => {
+      for (;;) if (await nextCommand() === "go") this.press(cx);
+    });
+    cx.timer.every(tickMs, (next) => {
+      const w = window();
+      const real = Date.now(), delta = Math.min(real - this.lastTick, 120);
+      if (!w?.visible) { this.lastTick = real; return; }
+      // Half the redraws while another app is in front.
+      if (!w.active && real - this.lastTick < 2 * tickMs - 6) return;
+      this.lastTick = real;
+      if (this.tick(delta)) next.notify();
+    });
+  }
+  shownDogs() {
+    return this.coat === "both" ? [this.dogs.brown, this.dogs.black] : [this.dogs[this.coat]];
+  }
+  // Read the agents: set each dog's mood and react to what just changed.
+  watch() {
+    const all = agents(), status = new Map(all.map(a => [a.address, a.status]));
+    const count = s => all.filter(a => a.status === s).length;
+    const busy = count("working"), blocked = count("blocked"), done = count("done");
+    if (busy && !this.busySince) this.busySince = this.now;
+    if (!busy) this.busySince = null;
+    const both = this.coat === "both";
+    const top = blocked ? "call" : done ? "wait" : busy ? "herd" : "rest";
+    for (const dog of this.shownDogs()) {
+      dog.setMood(both && busy && dog.coat === "black" ? "herd" : top, this.now);
+    }
+    if (this.before) {
+      let started = false, finished = false, stuck = false, arrived = false, left = false;
+      for (const [address, s] of status) {
+        const was = this.before.get(address);
+        if (was === undefined) arrived = true;
+        if (was === s) continue;
+        if (s === "working") started = true;
+        if (s === "blocked") stuck = true;
+        if (was === "working" && (s === "done" || s === "idle")) finished = true;
+      }
+      for (const address of this.before.keys()) if (!status.has(address)) left = true;
+      for (const dog of this.shownDogs()) {
+        const { mood, now = this.now } = dog;
+        if (stuck && mood === "call") dog.ask("call", now, 300);
+        else if (finished && mood !== "herd") dog.ask("happy", now, 300, 12000);
+        else if (started && mood === "herd") dog.ask("run", now, 500);
+        else if (finished) dog.ask(dog.coat === "black" ? "drop" : "run", now, 900);
+        else if (arrived && mood === "rest") dog.wake(now);
+        else if (left && mood === "rest" && dog.pose === LIE) dog.ask("quirk", now, 900);
+      }
+    }
+    this.before = status;
+    return { busy, long: this.busySince !== null && this.now - this.busySince > 3 * minute };
+  }
+  // Move the dogs on. True when the picture changed.
+  tick(delta) {
+    this.now += delta;
+    const world = this.watch(), dogs = this.shownDogs();
+    for (const dog of dogs) dog.step(this.now, delta, world);
+    const key = dogs.map(d => `${d.play.clip}${d.frame()}${d.under ? this.now : ""}`).join();
+    const changed = key !== this.drawn;
+    this.drawn = key;
+    return changed;
+  }
+  press(cx) {
+    goToNeediest();
+    for (const dog of this.shownDogs()) dog.command(this.now);
+    cx.notify();
+  }
+  toggleCoat(cx) {
+    this.coat = coatOrder[(coatOrder.indexOf(this.coat) + 1) % coatOrder.length];
+    localStorage.setItem("coat", this.coat);
+    cx.notify();
+  }
+  /** @param {import("gpui-kit").Context} cx */
+  render(cx) {
+    const needy = neediestAgent();
+    const both = this.coat === "both";
+    // Back to front. The box holds the whole pair, so centering it centers both dogs.
+    const w = size + (both ? offset.x : 0), h = size + (both ? offset.y : 0);
+    const place = dog => !both ? { x: 0, y: 0 } : dog.coat === "brown" ? { x: offset.x, y: 0 } : { x: 0, y: offset.y };
+    return v_flex().id("border-collie").size_full().items_center().justify_center()
+      .when(needy !== null, el => el.cursor_pointer())
+      // The agent is read again at click time: the list can change after render.
+      .on_click((event, cx) => event.modifiers?.shift ? this.toggleCoat(cx) : this.press(cx))
+      .on_hover((inside) => {
+        for (const dog of Object.values(this.dogs)) dog.hover(inside, this.now);
+      })
+      .child(div().relative().w(w).h(h).children(this.shownDogs().flatMap(dog => {
+        const { x, y } = place(dog);
+        return dog.layers(this.now).map(([name, frame, opacity]) => {
+          const clip = dog.clips[name];
+          return image(`mods/border-collie/${dog.coat}/${name}/${String(frame).padStart(3, "0")}.webp`)
+            .absolute().left(x - inset + clip.x * scale).top(y - inset + clip.y * scale)
+            .w(clip.w * scale).h(clip.h * scale).opacity(opacity);
+        });
+      })));
+  }
+}
