@@ -104,7 +104,7 @@ pick_color = "alt+p"
 "cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
-"agent:quick" = "alt+q"
+"agent:quick" = "shift+cmd+i"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
