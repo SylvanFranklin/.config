@@ -6,9 +6,11 @@ from PIL import Image
 # build.py videos_dir mod_dir -> black|brown/<clip>/NNN.webp and clips.js
 from concurrent.futures import ProcessPoolExecutor
 SIZE=440
-FPS=dict(lie=12,sit=12,sleep=8,quirk=16)
-DRIFT={('brown','happy'):(78,22),('brown','call'):(28,40)}
-ENDS=dict(stalk='cc',drop='cc',run='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',patsit='ss',paw='s-',doze='lz',sleep='zz')
+FPS=dict(sleep=12)
+ON_TWOS={('black','quirk')}  # the model held each picture for two frames
+SETTLE={('brown','run'):'crouch'}
+SLOW=dict(drop=[(5,12),(94,105)])  # stretches played at half speed
+ENDS=dict(stalk='cc',drop='cc',run='cc',trot='cc',rise='lc',lie='ll',quirk='ll',patlie='ll',up='ls',sit='ss',call='ss',happy='ss',patsit='ss',paw='s-',doze='lz',sleep='zz')
 def key(f):
     f=f.astype(np.float32)/255
     b=np.concatenate([f[:12].reshape(-1,3),f[:, :12].reshape(-1,3),f[:, -12:].reshape(-1,3)]); bg=np.median(b,0)
@@ -59,25 +61,52 @@ def register(fr,art):
     if best is None or (abs(best[1][0,0]-1)<0.02 and np.abs(best[1][:,2]).max()<6): return fr,None
     bg=np.median(fr[0][:12].reshape(-1,3),0).tolist()
     return [cv2.warpAffine(f,best[1],(960,960),flags=cv2.INTER_AREA,borderValue=bg) for f in fr],(best[0],best[1].round(2).tolist())
+def mid(a,b):
+    # the picture halfway between two frames, by optical flow
+    g=lambda f: cv2.cvtColor(f,cv2.COLOR_RGB2GRAY); D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    y,x=np.mgrid[:a.shape[0],:a.shape[1]].astype(np.float32); ga,gb=g(a),g(b)
+    def half(p,flow): return cv2.remap(p,x-flow[...,0]/2,y-flow[...,1]/2,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+    return ((half(a,D.calc(ga,gb,None))+half(b,D.calc(gb,ga,None)))/2+.5).astype(np.uint8)
+def cycle(sm):
+    # two steps of a gait that match, so that the stride can repeat without a seam
+    n=len(sm); S=np.array([x.ravel() for x in sm]); best=None
+    for a in range(20,n-45):
+        for b in range(a+12,min(a+45,n-25)):
+            step=np.mean([dif(S[i],S[i+1]) for i in (a-1,a,b-1,b)]); d=np.mean([dif(S[a+k],S[b+k]) for k in (-1,0,1)])/step
+            if best is None or d<best[0]: best=(d,a,b)
+    return best
 def one(job):
     src,out,clip=job; cv2.setNumThreads(1)
     fps=FPS.get(clip,24); fr=frames(src); step=24/fps
     c=os.path.basename(src).split('_')[0]; art=os.path.join(os.path.dirname(src),'..','grn',c+'_sit.png')
-    if clip in('sit','call','patsit') and (c,clip) not in DRIFT:
+    if clip in('sit','call','patsit'):
         fr,T=register(fr,art)
         if T: print(c,clip,'registered',T,flush=True)
-    if (c,clip) in DRIFT:
-        a,n=DRIFT[c,clip]
-        # it lands a little to the right: take that out while it is in the air
-        _,T=register([fr[-1],fr[-1]],art)
+    if (c,clip) in SETTLE:
+        # the last pose is a little off: glide back onto the key art over the last second
+        _,T=register([fr[-1],fr[-1]],art.replace('_sit','_'+SETTLE[c,clip]))
         if T:
-            dx,dy=T[1][0][2],T[1][1][2]; bg=np.median(fr[0][:12].reshape(-1,3),0).tolist()
-            fr=[cv2.warpAffine(f,np.float32([[1,0,dx*t],[0,1,dy*t]]),(960,960),borderValue=bg) for i,f in enumerate(fr) for t in [min(1,max(0,(i-a)/n))]]
-            print('happy drift',dx,dy,flush=True)
+            print(c,clip,'settles',T,flush=True); k,dx,dy=T[1][0][0],T[1][0][2],T[1][1][2]; n=30; bg=np.median(fr[0][:12].reshape(-1,3),0).tolist()
+            for i in range(len(fr)-n,len(fr)):
+                t=(i-len(fr)+n+1)/n; t=t*t*(3-2*t); z=1+(k-1)*t
+                fr[i]=cv2.warpAffine(fr[i],np.float32([[z,0,dx*t],[0,z,dy*t]]),(960,960),borderValue=bg)
+    if (c,clip) in ON_TWOS: fr=[f if i%2==0 or i+1>=len(fr) else mid(fr[i-1],fr[i+1]) for i,f in enumerate(fr)]
+    for a,b in reversed(SLOW.get(clip,[])):
+        fr[a:b+1]=[g for i in range(a,b) for g in (fr[i],mid(fr[i],fr[i+1]))]+[fr[b]]
     idx=[int(round(i*step)) for i in range(int((len(fr)-1)/step)+1)]
-    res=[key(fr[i]) for i in idx]; sm=[small(r) for r in res]
+    res=[key(fr[i]) for i in idx]
+    if (c,clip) in SETTLE:
+        # the coat loses colour through the shot: give it back, the dark hair only
+        A=key(cv2.resize(cv2.imread(art.replace('_sit','_'+SETTLE[c,clip])),(960,960),interpolation=cv2.INTER_AREA)[:,:,::-1])
+        def coat(r):
+            p=r[(r[...,3]>250)&(r[...,:3].max(2)<150)][:,:3].astype(np.float32); return p.mean(0)
+        want=coat(A)
+        for i,r in enumerate(res):
+            g=want/coat(r); q=r[...,:3].astype(np.float32); w=np.clip((190-q.max(2,keepdims=True))/60,0,1)
+            r[...,:3]=np.clip(q*(1+(g-1)*w),0,255).astype(np.uint8)
+    sm=[small(r) for r in res]
     s,e=0,len(res)
-    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patsit','patlie','run'):
+    if ENDS[clip][0]!=ENDS[clip][1] or clip in('call','happy','patsit','patlie','run','trot'):
         # cut the still head and tail so that the dog reacts at once
         d0=[dif(x,sm[0]) for x in sm]; d1=[dif(x,sm[-1]) for x in sm]
         s=max(0,next((i for i,v in enumerate(d0) if v>3.0),0)-2)
@@ -85,15 +114,19 @@ def one(job):
     res,sm=res[s:e],sm[s:e]
     seq=[];keep=[]
     for i,x in enumerate(sm):
-        if keep and dif(x,sm[keep[-1]])<0.9: seq.append(len(keep)-1); continue
+        if keep and dif(x,sm[keep[-1]])<0.5: seq.append(len(keep)-1); continue
         keep.append(i); seq.append(len(keep)-1)
-    exits=[i for i,x in enumerate(sm) if dif(x,sm[0])<4.5]
+    exits=[i for i,x in enumerate(sm) if min(dif(x,sm[0]),dif(x,sm[-1]))<2.6]
     kr=[res[i] for i in keep]
     al=np.max([r[...,3] for r in kr],0)>8; ys,xs=np.where(al)
     x0,x1,y0,y1=int(max(xs.min()-1,0)),int(min(xs.max()+2,SIZE)),int(max(ys.min()-1,0)),int(min(ys.max()+2,SIZE))
     os.makedirs(out,exist_ok=True)
     for i,r in enumerate(kr): Image.fromarray(r[y0:y1,x0:x1]).save(f'{out}/{i:03d}.webp',quality=86,method=5)
-    return out,clip,dict(fps=fps,x=x0,y=y0,w=x1-x0,h=y1-y0,seq=seq,exits=exits),sm[0],sm[-1],(s,e,len(sm),len(keep))
+    more={}
+    if clip in('run','trot'):
+        d,a,b=cycle(sm); print(c,clip,'stride',a,b,'seam',round(float(d),2),'of a step',flush=True)
+        if d<0.9: more=dict(loop=[a,b])
+    return out,clip,dict(**more,fps=fps,x=x0,y=y0,w=x1-x0,h=y1-y0,seq=seq,exits=exits),sm[0],sm[-1],(s,e,len(sm),len(keep))
 if __name__=='__main__':
     vd,md=sys.argv[1:3]; jobs=[(f'{vd}/{c}_{k}.mp4',f'{md}/{c}/{k}',k) for c in('black','brown') for k in ENDS if os.path.exists(f'{vd}/{c}_{k}.mp4')]
     M={'black':{},'brown':{}}; F={}

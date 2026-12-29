@@ -7,7 +7,7 @@ import clips from "./clips.js";
 // four poses (lie, sit, crouch, asleep). Every clip starts and ends in a pose,
 // so clips join without a jump. README.md tells how the clips are made.
 //
-//   working  herd: stalk with "eye", drop, cast off on a gallop
+//   working  herd: stalk with "eye", drop, trot, run
 //   blocked  call the person: Brown barks, Black stares and taps with a paw
 //   done     celebrate, then sit and wait; lie down when nobody comes
 //   idle     lie and watch, yawn or scratch; then fall asleep
@@ -17,7 +17,7 @@ import clips from "./clips.js";
 const LIE = "lie", SIT = "sit", CROUCH = "crouch", ASLEEP = "asleep";
 const home = {
   lie: LIE, quirk: LIE, patlie: LIE, sit: SIT, call: SIT, happy: SIT, patsit: SIT, paw: SIT,
-  stalk: CROUCH, drop: CROUCH, run: CROUCH, sleep: ASLEEP,
+  stalk: CROUCH, drop: CROUCH, trot: CROUCH, run: CROUCH, sleep: ASLEEP,
 };
 // All changes of pose go through lying. Backwards, the clip leads back to it.
 const fromLie = { [CROUCH]: "rise", [SIT]: "up", [ASLEEP]: "doze" };
@@ -26,25 +26,23 @@ const minute = 60000;
 const dogsByCoat = {
   // The old hand: calm, slow, strong eye, sleeps late.
   black: {
-    speed: 0.95, lag: 260, sleepAfter: 4 * minute, giveUpAfter: 6 * minute,
-    herd: ({ busy, long }) => ({ stalk: 6, drop: long ? 4 : 2.5, run: 0.6 + 0.5 * (busy - 1) }),
+    speed: 0.95, sleepAfter: 4 * minute, giveUpAfter: 6 * minute,
+    herd: ({ busy, long }) => ({ stalk: 6, drop: long ? 4 : 2.5, trot: 1.5 + 0.5 * busy, run: 0.3 + 0.4 * (busy - 1) }),
     rest: { lie: 7, quirk: 1 },
     wait: { sit: 6, call: 1, happy: 0.3 },
     call: { sit: 1.6, call: 2 },
-    onPraise: "patsit", onCommand: "drop",
+    onPraise: "patsit", onCommand: "drop", onStart: "trot", strides: 2,
   },
   // The youngster: quick, bouncy, loud, tires sooner.
   brown: {
-    speed: 1.12, lag: 0, sleepAfter: 2.5 * minute, giveUpAfter: 3 * minute,
-    herd: ({ busy, long }) => ({ stalk: 3, drop: long ? 2 : 0.8, run: 2 + busy }),
+    speed: 1.08, sleepAfter: 2.5 * minute, giveUpAfter: 3 * minute,
+    herd: ({ busy, long }) => ({ stalk: 3, drop: long ? 2 : 0.8, trot: 1.5, run: 1 + busy }),
     rest: { lie: 3, quirk: 1.4 },
     wait: { sit: 4, happy: 1.2, call: 0.4 },
     call: { sit: 0.8, call: 2.4 },
-    onPraise: "happy", onCommand: "run",
+    onPraise: "happy", onCommand: "run", onStart: "run", strides: 4,
   },
 };
-// Black's gallop ends flat on the belly; the second half of the drop gets it up.
-const followUp = { black: { run: { clip: "drop", at: 70 } }, brown: {} };
 
 const coatOrder = ["black", "brown", "both"]; // Shift-click cycles; kept in localStorage.
 const size = 175;                // the dog's box
@@ -53,7 +51,8 @@ const scale = canvas / 440;
 const inset = (canvas - size) / 2;
 const offset = { x: 48, y: 12 }; // how far the back dog sits from the front one
 const tickMs = 41;
-const blendMs = 140;
+const blendMs = 160;
+const hurried = 1.6;              // a dog that must leave a clip plays on this much faster
 const urgency = { blocked: 2, done: 1 };
 
 function pick(weights, avoid) {
@@ -74,6 +73,8 @@ class Dog {
     this.hovered = false;
     this.wish = null;   // one clip to do soon: { clip, until, wait }
     this.play = null;
+    this.pace = 1;
+    this.leaving = false; // the mood changed or somebody asked: go on to the next clip soon
     this.start("lie", 0);
     this.at = Math.floor(Math.random() * this.last); // the dogs never breathe in step
   }
@@ -85,27 +86,29 @@ class Dog {
     this.play = { clip, back, to, speed: speed * this.nature.speed * (0.95 + Math.random() * 0.1) };
     this.at = at ?? (back ? last : 0);
     this.startedAt = now;
+    // A gait repeats its stride, a new number of times on each run.
+    this.strides = this.clips[clip].loop ? 1 + Math.floor(Math.random() * (this.nature.strides + 1)) : 0;
   }
   setMood(mood, now) {
     if (mood === this.mood) return;
     this.mood = mood;
     this.moodAt = now;
-    this.hurry(now, 900 + this.nature.lag);
+    this.leaving = true;
   }
-  // Leave the clip at the next step near the rest pose, or at the deadline.
-  hurry(now, wait) { this.leaveBy = Math.min(this.leaveBy ?? Infinity, now + wait); }
-  ask(clip, now, wait, life = 9000) {
-    this.wish = { clip, until: now + life };
-    this.hurry(now, wait + this.nature.lag);
+  // "leaving" plays on, faster, to the next step that shows the rest pose. A clip
+  // never stops halfway: that is what makes a dog snap from one state to another.
+  ask(clip, now) {
+    this.wish = { clip, until: now + 12000 };
+    this.leaving = true;
   }
   command(now) {
     if (this.pose === ASLEEP || this.play.to === ASLEEP) return this.wake(now);
-    this.ask({ [LIE]: "patlie", [SIT]: this.nature.onPraise, [CROUCH]: this.nature.onCommand }[this.pose], now, 120, 3000);
+    this.ask({ [LIE]: "patlie", [SIT]: this.nature.onPraise, [CROUCH]: this.nature.onCommand }[this.play.to], now);
   }
-  wake(now) { this.moodAt = now; this.hurry(now, 100); }
+  wake(now) { this.moodAt = now; this.leaving = true; }
   hover(inside, now) {
     this.hovered = inside;
-    if (inside && this.pose === SIT && this.play.to === SIT && this.play.clip === "sit") this.hurry(now, 200 + this.nature.lag);
+    if (inside && this.pose === SIT && this.play.to === SIT && this.play.clip === "sit") this.leaving = true;
   }
 
   // Which pose the mood wants, and which clip there comes next.
@@ -130,22 +133,25 @@ class Dog {
     return choose(nature.rest);
   }
   next(now, world) {
-    this.leaveBy = null;
+    this.leaving = false;
     this.pose = this.play.to;
-    const more = followUp[this.coat][this.play.clip];
-    if (more) return this.start(more.clip, now, { at: more.at });
     if (this.hovered && this.pose === SIT && !this.wish) return this.start("paw", now, { speed: 1.5 });
     const clip = this.plan(now, world), goal = home[clip];
     if (goal === this.pose) {
       if (this.wish?.clip === clip) this.wish = null;
-      return this.start(clip, now);
+      // The more agents work, the faster the dogs run.
+      const pace = clip === "run" || clip === "trot" ? 0.88 + 0.07 * Math.min(world.busy, 4) : 1;
+      return this.start(clip, now, { speed: pace });
     }
     if (this.pose === LIE) this.start(fromLie[goal], now, { to: goal, speed: 1.25 });
     else this.start(fromLie[this.pose], now, { to: LIE, back: true, speed: this.pose === ASLEEP ? 1.8 : 1.5 });
   }
   step(now, delta, world) {
-    const { play } = this, { fps, exits } = this.clips[play.clip];
-    const move = delta * fps * play.speed / 1000;
+    const { play } = this, { fps, exits, loop } = this.clips[play.clip];
+    // Ease into each new speed.
+    const speed = play.speed * (this.leaving ? hurried : 1);
+    this.pace += (speed - this.pace) * Math.min(1, delta / 250);
+    const move = delta * fps * this.pace / 1000;
     if (play.clip === "paw") {
       // Hold the paw up while the pointer stays; then put it down.
       const up = this.hovered && this.mood !== "herd" && !this.wish;
@@ -154,10 +160,13 @@ class Dog {
       return;
     }
     this.at += play.back ? -move : move;
+    if (loop && this.strides > 0 && !this.leaving && this.at >= loop[1]) {
+      this.strides--;
+      this.at -= loop[1] - loop[0];
+    }
     if (play.back ? this.at < 0 : this.at > this.last + 0.99) return this.next(now, world);
     // Only a clip that stays in its pose can stop early.
-    if (this.leaveBy != null && home[play.clip] && !followUp[this.coat][play.clip]
-      && (now >= this.leaveBy || (now - this.startedAt > 200 && exits.includes(Math.floor(this.at))))) this.next(now, world);
+    if (this.leaving && home[play.clip] && now - this.startedAt > 200 && exits.includes(Math.floor(this.at))) this.next(now, world);
   }
   frame(ahead = 0) {
     const clip = this.clips[this.play.clip];
@@ -246,12 +255,12 @@ export default class BorderCollie extends View {
       for (const address of this.before.keys()) if (!status.has(address)) left = true;
       for (const dog of this.shownDogs()) {
         const { mood, now = this.now } = dog;
-        if (stuck && mood === "call") dog.ask("call", now, 300);
-        else if (finished && mood !== "herd") dog.ask("happy", now, 300, 12000);
-        else if (started && mood === "herd") dog.ask("run", now, 500);
-        else if (finished) dog.ask(dog.coat === "black" ? "drop" : "run", now, 900);
+        if (stuck && mood === "call") dog.ask("call", now);
+        else if (finished && mood !== "herd") dog.ask("happy", now);
+        else if (started && mood === "herd") dog.ask(dog.nature.onStart, now);
+        else if (finished) dog.ask(dog.nature.onCommand, now);
         else if (arrived && mood === "rest") dog.wake(now);
-        else if (left && mood === "rest" && dog.pose === LIE) dog.ask("quirk", now, 900);
+        else if (left && mood === "rest" && dog.pose === LIE) dog.ask("quirk", now);
       }
     }
     this.before = status;
