@@ -47,8 +47,9 @@ const dogsByCoat = {
 
 const coatOrder = ["black", "brown", "both"]; // Shift-click cycles; kept in localStorage.
 // The stage, seen flat from the side: a floor under a glass dome (dome-*.svg).
-const height = 246;              // the block, as in the layout
-const floorTop = 202, floorBottom = 211;
+const height = 278;              // the block, as in the layout
+const floorTop = 234, floorBottom = 243;
+const bulb = { x: 134, y: 23 };   // the middle of the lamp on top of the dome (bulb-*.svg)
 const canvas = 205;              // a clip's canvas, 440 px: room for tails and leaps
 const scale = canvas / 440;
 const feet = 379 * scale;        // where the paws stand in the canvas
@@ -215,6 +216,7 @@ export default class BorderCollie extends View {
     this.now = 0;        // a clock that stops while the window is hidden
     this.lastTick = Date.now();
     this.drawn = "";
+    this.light = 0;      // the lamp, 0 to 1: brighter with each agent that works
     this.lanes = {};     // agent address -> its wire's lane, gliding
     this.before = null;  // each agent's status at the last look
     // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
@@ -275,9 +277,12 @@ export default class BorderCollie extends View {
     this.now += delta;
     const world = this.watch(), dogs = this.shownDogs();
     for (const dog of dogs) dog.step(this.now, delta, world);
+    const bright = 1 - 0.62 ** world.busy;
+    this.light += (bright - this.light) * Math.min(1, delta / 350);
+    if (Math.abs(bright - this.light) < 0.004) this.light = bright;
     const wires = shared("wires") ?? {}, real = Date.now();
     glide(this.lanes, wires, delta);
-    const key = dogs.map(d => `${d.play.clip}${d.frame()}${d.under ? this.now : ""}`).join()
+    const key = this.light.toFixed(3) + dogs.map(d => `${d.play.clip}${d.frame()}${d.under ? this.now : ""}`).join()
       + Object.entries(wires).map(([address, w]) => `${Math.min(FLOOR_MS, reach(w, real))}/${this.lanes[address]?.toFixed(2)}`).join();
     const changed = key !== this.drawn;
     this.drawn = key;
@@ -298,7 +303,7 @@ export default class BorderCollie extends View {
     const now = Date.now(), wires = shared("wires") ?? {};
     glide(this.lanes, wires, 0);
     return Object.entries(wires).flatMap(([address, wire]) => {
-      const q = this.lanes[address], from = 226 - q * 17, x = laneX(q), y = 219 + q * 4.2;
+      const q = this.lanes[address], from = 226 - q * 17, x = laneX(q), y = floorBottom + 8 + q * 4.2;
       const bend = Math.min(14, height - y - 1);
       const points = [
         ...bezier([from, floorBottom + 2], [from, y + 3], [from + 4, y + 1], [from + 10, y], 16),
@@ -323,6 +328,9 @@ export default class BorderCollie extends View {
     const needy = neediestAgent();
     const both = this.coat === "both";
     const place = dog => (WIDTH - canvas) / 2 + (!both ? 0 : dog.coat === "brown" ? apart / 2 : -apart / 2);
+    // The lamp: its wiring and glass, the same lit, and a glow that also grows.
+    const lamp = side => image(`mods/border-collie/bulb-${side}.svg`).absolute().top(0).left(-5).w(278).h(height);
+    const glow = 110 + 170 * this.light;
     const glass = side => image(`mods/border-collie/dome-${side}.svg`).absolute().top(0).left(0).w(WIDTH).h(height);
     return v_flex().id("border-collie").relative().size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
@@ -340,7 +348,8 @@ export default class BorderCollie extends View {
             .absolute().left(x + clip.x * scale).top(y + clip.y * scale)
             .w(clip.w * scale).h(clip.h * scale).opacity(opacity);
         });
-      })).child(glass("front")))
+      })).child(glass("front")).child(lamp("off")).child(lamp("on").opacity(Math.min(1, this.light * 1.25)))
+        .child(image("mods/border-collie/bulb-glow.svg").absolute().left(bulb.x - glow / 2).top(bulb.y - glow / 2).w(glow).h(glow).opacity(this.light)))
       .child(div().absolute().top(0).right(0).w(WIDTH).h(height).children(this.wires(theme())));
   }
 }

@@ -19,6 +19,7 @@ Click or Command Y: go to the agent that needs you, and praise the dogs. Hover o
 `dome-back.svg` is the far glass. `dome-front.svg` is the sheen, the rim and the floor. The dogs are between them.
 A wire goes from the floor to each agent that works. It grows when the agent starts and goes back when it stops.
 This mod draws the wires to the sidebar's right edge. `spaces-agents` draws the rest and owns the state, `shared("wires")`.
+Three more wires go from the floor to the lamp on top of the dome (`bulb-off.svg`, `bulb-on.svg`, `bulb-glow.svg`). Each working agent makes it brighter.
 `wires.js` is the same file in both mods. Change both copies.
 
 ## Make the clips again
