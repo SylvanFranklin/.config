@@ -221,6 +221,7 @@ fold = "always"   # Reduce Motion is on, and "auto" obeys it
 [extensions.agent]
 enabled = true
 motion = "always"   # Reduce Motion is on, and "auto" obeys it
+voice = false       # the hotkey only opens the window; no dictation
 
 [extensions.raymarch]
 settings = false
