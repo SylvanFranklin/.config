@@ -215,6 +215,7 @@ enabled = true
 # hemogram:open audits the memory of the running apps, in islands around the launcher.
 [extensions.hemogram]
 enabled = true
+fold = "always"   # Reduce Motion is on, and "auto" obeys it
 
 [extensions.raymarch]
 settings = false
