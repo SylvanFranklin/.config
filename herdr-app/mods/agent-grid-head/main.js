@@ -15,7 +15,7 @@ export default class AgentGridHead extends View {
     return h_flex().id(`grid-head-${terminal}`).size_full().px(10).gap(10).items_center()
       .bg(on ? t.raised : t.chrome).text_size(22).text_color(on ? t.foreground : t.muted)
       .on_click(() => run("pane.focus", { terminal }))
-      .child(div().flex_none().max_w(220).truncate().when(on, (el) => el.text_color(t.accent)).child(`${number}:${a.space_name}`))
+      .child(div().flex_none().max_w(220).truncate().when(on, (el) => el.text_color(t.accent)).child(number ? `${number}:${a.space_name}` : a.space_name))
       .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(a.title || a.program?.name || ""))
       .when(a.status === "working", (el) => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
       .when(a.status === "blocked" || a.status === "done", (el) => el.child(div().size(8).flex_none().rounded(4).bg(t[a.status])));
