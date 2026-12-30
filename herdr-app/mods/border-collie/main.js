@@ -1,6 +1,6 @@
 import { View, div, image, PathBuilder } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { agents, nextCommand, run, shared, theme, window } from "herdr";
+import { agents, exec, nextCommand, run, shared, theme, window } from "herdr";
 import clips from "./clips.js";
 import { WIDTH, FLOOR_MS, laneX, reach, glide, part, bezier } from "./wires.js";
 
@@ -237,6 +237,8 @@ export default class BorderCollie extends View {
     this.lastTick = Date.now();
     this.drawn = "";
     this.light = 0;      // the lamp, 0 to 1: brighter with each agent that works
+    this.caffeinated = false;
+    this.nextPowerCheck = 0;
     this.lanes = {};     // agent address -> its wire's lane, gliding
     this.before = null;  // each agent's status at the last look
     // keys.json binds "border-collie.go" (Command Y) to the same action as a click.
@@ -247,6 +249,21 @@ export default class BorderCollie extends View {
       const w = window();
       const real = Date.now(), delta = Math.max(0, Math.min(real - this.lastTick, 120));
       if (!w?.visible) { this.lastTick = real; return; }
+      if (real >= this.nextPowerCheck) {
+        this.nextPowerCheck = real + 2000;
+        next.spawn(async (cx) => {
+          // Check the live assertion, since the saved preference survives quitting Raymarch.
+          try {
+            const result = await exec("/usr/bin/pmset", ["-g", "assertions"], { timeout: 1500 });
+            if (result.code !== 0) return;
+            const on = result.stdout.includes('named: "Raymarch: macos:caffeinate"');
+            if (this.caffeinated !== on) {
+              this.caffeinated = on;
+              cx.notify();
+            }
+          } catch { /* Keep the last reading until the next check. */ }
+        });
+      }
       // Half the redraws while another app is in front.
       if (!w.active && real - this.lastTick < 2 * tickMs - 6) return;
       this.lastTick = real;
@@ -350,7 +367,9 @@ export default class BorderCollie extends View {
     const place = dog => (WIDTH - canvas) / 2 + (!both ? 0 : dog.coat === "brown" ? apart / 2 : -apart / 2);
     // The lamp: its wiring and glass, the same lit, and a glow that also grows.
     const lamp = side => image(`mods/border-collie/bulb-${side}.svg`).absolute().top(0).left(-5).w(278).h(height);
-    const glow = 110 + 170 * this.light;
+    const intensity = this.caffeinated ? 0.35 + 0.65 * this.light : this.light;
+    const glow = 110 + 170 * intensity;
+    const halo = this.caffeinated ? "bulb-red-glow" : "bulb-glow";
     const glass = side => image(`mods/border-collie/dome-${side}.svg`).absolute().top(0).left(0).w(WIDTH).h(height);
     return v_flex().id("border-collie").relative().size_full().items_center().justify_center()
       .when(needy !== null, el => el.cursor_pointer())
@@ -369,7 +388,8 @@ export default class BorderCollie extends View {
             .w(clip.w * scale).h(clip.h * scale).opacity(opacity);
         });
       })).child(glass("front")).child(lamp("off")).child(lamp("on").opacity(Math.min(1, this.light * 1.25)))
-        .child(image("mods/border-collie/bulb-glow.svg").absolute().left(bulb.x - glow / 2).top(bulb.y - glow / 2).w(glow).h(glow).opacity(this.light)))
+        .when(this.caffeinated, el => el.child(lamp("red")))
+        .child(image(`mods/border-collie/${halo}.svg`).absolute().left(bulb.x - glow / 2).top(bulb.y - glow / 2).w(glow).h(glow).opacity(intensity)))
       .child(div().absolute().top(0).right(0).w(WIDTH).h(height).children(this.wires(theme())));
   }
 }
