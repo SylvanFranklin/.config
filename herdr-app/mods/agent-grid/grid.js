@@ -10,18 +10,21 @@ const find = (node, id) => node?.id === id ? node
 // Herdr takes a dead terminal's block out of the layout and folds what is left
 // into its parent, so go by the ids' prefix and by what the blocks show.
 const ours = (node) => /^agent-grid(-(row|slot|head|term)-\d+)?$/.test(node.id);
-const terminalsIn = (node) => node.content?.terminal ? [node.content.terminal] : (node.children ?? []).flatMap(terminalsIn);
+const empty = () => Array(MAX).fill(null);
 
-// The agents in the grid, in order, or null when the tabs view shows.
+// Read by id so closing a terminal never renumbers the remaining slots.
 export function slotsOf(root) {
   if (!find(root, "work-body")?.hidden) return null;
-  return find(root, "work").children.filter(ours).flatMap(terminalsIn);
+  return empty().map((_, i) => find(root, `agent-grid-term-${i}`)?.content?.terminal ?? null);
 }
 
-// False when Herdr took a dead terminal out and left its header behind.
-export const whole = (root, slots) => JSON.stringify(root).split('"agent-grid-head"').length - 1 === slots.length;
-
-const rowsOf = (slots) => slots.length < 3 ? [slots] : [slots.slice(0, 2), slots.slice(2)];
+// Herdr collapses rows when a terminal exits. Also upgrade the old header layout.
+export function whole(root) {
+  const rows = find(root, "agent-grid")?.children;
+  return rows?.length === 2 && rows.every((row, r) =>
+    row.children?.length === 2 && row.children.every((cell, c) =>
+      cell.id === `agent-grid-term-${2 * r + c}`));
+}
 
 export function withoutGrid(root) {
   const tree = JSON.parse(JSON.stringify(root));
@@ -35,21 +38,15 @@ export function withGrid(root, slots) {
   const tree = withoutGrid(root);
   for (const id of HIDES) find(tree, id).hidden = true;
   const work = find(tree, "work");
-  let n = 0;
+  const cells = empty().map((_, i) => ({
+    id: `agent-grid-term-${i}`, type: "block",
+    content: slots[i] ? { terminal: slots[i] } : { mod: "agent-grid-empty", props: { number: i + 1 } },
+  }));
   work.children.splice(work.children.findIndex((c) => c.id === "work-body") + 1, 0, {
-    id: "agent-grid", type: "column", gap: 16, resizable: false,
-    children: rowsOf(slots).map((row, r) => ({
-      id: `agent-grid-row-${r}`, type: "row", gap: 16, resizable: false,
-      children: row.map((terminal) => {
-        const i = n++;
-        return {
-          id: `agent-grid-slot-${i}`, type: "column", gap: 0, resizable: false,
-          children: [
-            { id: `agent-grid-head-${i}`, type: "block", size: { px: 34 }, content: { mod: "agent-grid-head", props: { terminal, number: i + 1 } } },
-            { id: `agent-grid-term-${i}`, type: "block", content: { terminal } },
-          ],
-        };
-      }),
+    id: "agent-grid", type: "column", gap: 0, resizable: false,
+    children: [cells.slice(0, 2), cells.slice(2)].map((row, r) => ({
+      id: `agent-grid-row-${r}`, type: "row", gap: 0, resizable: false,
+      children: row,
     })),
   });
   return tree;
@@ -63,19 +60,17 @@ export function nextSlots(slots, list, free) {
   const queue = list.filter((a) => !slots.includes(a.address))
     .sort((a, b) => RANK[a.status] - RANK[b.status] || age(a) - age(b));
   const waiting = () => queue.length && queue[0].status !== "working";
-  const next = slots.flatMap((s) => {
-    if (!(s in status)) return queue.length ? [queue.shift().address] : [];
-    return status[s] === "working" && free(s) && waiting() ? [queue.shift().address] : [s];
-  });
-  while (next.length < MAX && queue.length) next.push(queue.shift().address);
-  return next;
+  // Fill holes before considering any rotation of a working agent.
+  const next = empty().map((_, i) => status[slots[i]] ? slots[i] : queue.shift()?.address ?? null);
+  return next.map((s) => s && status[s] === "working" && waiting() && free(s) ? queue.shift().address : s);
 }
 
-// Adds a new agent at the end. In a full grid it replaces a working agent, so that you
+// Adds a new agent in the first empty slot. In a full grid it replaces a working agent, so that you
 // always have one to prompt: the longest first, the one you are in last. With none
 // working it takes the oldest idle, then done, then blocked one, never the one you are in.
 export function withNew(slots, list, address, holder) {
-  if (slots.length < MAX) return [...slots, address];
+  const hole = slots.indexOf(null);
+  if (hole >= 0) return slots.map((s, i) => i === hole ? address : s);
   const by = Object.fromEntries(list.map((a) => [a.address, a]));
   const rank = (s) => by[s] ? RANK[by[s].status] : 4;
   const [out] = slots.filter((s) => s !== holder || rank(s) >= RANK.working)
@@ -84,9 +79,8 @@ export function withNew(slots, list, address, holder) {
 }
 
 export function neighbor(slots, index, direction) {
-  if (index < 0) return slots[0];
-  const rows = rowsOf(slots), r = index < 2 ? 0 : 1, c = index % 2;
-  if (direction === "left" || direction === "right") return rows[r][c + (direction === "left" ? -1 : 1)];
-  const row = rows[r + (direction === "up" ? -1 : 1)];
-  return row?.[Math.min(c, row.length - 1)];
+  if (index < 0) return slots.find(Boolean);
+  if (direction === "left") return index % 2 ? slots[index - 1] : null;
+  if (direction === "right") return index % 2 ? null : slots[index + 1];
+  return slots[index + (direction === "up" ? -2 : 2)];
 }

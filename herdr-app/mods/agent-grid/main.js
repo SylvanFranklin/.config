@@ -4,7 +4,7 @@
 // grid, or in a tab when the grid is off. The layout holds the slots, so the grid survives reloads.
 
 import { View, div } from "gpui-kit";
-import { agents, panes, focused, layout, nextCommand, notify, run, checking, home, spaces } from "herdr";
+import { agents, panes, focused, layout, nextCommand, run, checking, home, spaces } from "herdr";
 import { slotsOf, whole, withGrid, withoutGrid, nextSlots, withNew, neighbor } from "./grid.js";
 
 const FOCUS_MS = 2000; // how long to wait for a focus request to land
@@ -64,12 +64,11 @@ export default class AgentGrid extends View {
 
   open() {
     const slots = nextSlots([], this.list(), () => false);
-    if (!slots.length) { notify({ title: "No agents are running" }); return; }
     this.since = {}; this.sent = {}; this.last = null;
     this.pane = focused()?.pane ?? null;
     run("layout.set", { layout: withGrid(layout(), slots) });
     const here = focused()?.terminal;
-    this.focus(slots.includes(here) ? here : slots[0]);
+    this.focus(here && slots.includes(here) ? here : slots.find(Boolean));
   }
 
   close(pane = this.pane) {
@@ -79,6 +78,7 @@ export default class AgentGrid extends View {
   }
 
   focus(terminal) {
+    if (!terminal) return;
     this.want = { terminal, until: Date.now() + FOCUS_MS };
     run("pane.focus", { terminal });
   }
@@ -86,7 +86,7 @@ export default class AgentGrid extends View {
   go(direction) {
     const slots = slotsOf(layout());
     if (!slots) { run("pane.go", { direction }); return; }
-    const to = neighbor(slots, slots.indexOf(focused()?.terminal), direction);
+    const to = neighbor(slots, slots.indexOf(focused()?.terminal || ""), direction);
     if (to) this.focus(to);
   }
 
@@ -109,21 +109,22 @@ export default class AgentGrid extends View {
       this.focus(added);
       return;
     }
-    if (!at?.pane && slots.includes(at?.terminal)) this.last = { terminal: at.terminal, index: slots.indexOf(at.terminal) };
+    if (at?.terminal && !at.pane && slots.includes(at.terminal)) this.last = { terminal: at.terminal, index: slots.indexOf(at.terminal) };
     // The agent with the keyboard closed: Herdr moved the keyboard to a tab, not the person.
     const lost = this.last && !(slots.includes(this.last.terminal) && list.some((a) => a.address === this.last.terminal));
 
     if (this.want) {
       if ((at?.terminal === this.want.terminal && !at.pane) || now > this.want.until) this.want = null;
       else run("pane.focus", { terminal: this.want.terminal });
-    } else if (at?.pane && !lost) {
+    } else if (at?.pane && !lost && slots.some(Boolean)) {
       // A tab pane took the keyboard: the sidebar, a new tab, a tab key.
-      if (slots.includes(at.terminal)) this.focus(at.terminal);
+      if (at.terminal && slots.includes(at.terminal)) this.focus(at.terminal);
       else { this.close(at.pane); return; }
     }
 
     const status = Object.fromEntries(list.map((a) => [a.address, a.status]));
     for (const s of slots) {
+      if (!s) continue;
       if (status[s] !== "working") { this.since[s] = 0; delete this.sent[s]; }
       else if (!this.since[s]) {
         if (this.since[s] === 0) this.sent[s] = now;
@@ -134,13 +135,14 @@ export default class AgentGrid extends View {
     // Never swap the slot you may be typing in, except just after you sent it off.
     const free = (s) => now - this.since[s] > 1000 && (s !== holder || now - (this.sent[s] ?? 0) < 5000);
     const next = nextSlots(slots, list, free);
-    if (!next.length) { this.close(); return; }
-    const same = whole(layout(), slots) && next.length === slots.length && next.every((s, i) => s === slots[i]);
+
+    const same = whole(layout()) && next.every((s, i) => s === slots[i]);
     if (same && (!lost || this.want)) return;
     for (const s of Object.keys(this.since)) if (!next.includes(s)) { delete this.since[s]; delete this.sent[s]; }
     if (!same) run("layout.set", { layout: withGrid(layout(), next) });
     const i = lost ? this.last.index : Math.max(slots.indexOf(holder), 0);
-    this.focus(next.includes(holder) ? holder : next[Math.min(i, next.length - 1)]);
+    if (lost) this.last = null;
+    this.focus(holder && next.includes(holder) ? holder : next[i] ?? next.find(Boolean));
   }
 
   render() { return div().h(1); }
