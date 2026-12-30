@@ -56,6 +56,7 @@ const feet = 379 * scale;        // where the paws stand in the canvas
 const apart = 42;                // how far the back dog stands from the front one
 const tickMs = 41;
 const blendMs = 160;
+const lookahead = 5;
 const hurried = 1.6;              // a dog that must leave a clip plays on this much faster
 const urgency = { blocked: 2, done: 1 };
 
@@ -86,7 +87,8 @@ class Dog {
   get last() { return this.clips[this.play.clip].seq.length - 1; }
 
   start(clip, now, { back = false, at = null, speed = 1, to = home[clip] } = {}) {
-    if (this.play) this.under = { ...this.shown(), until: now + blendMs };
+    // A tick can skip over the exit frame. Blend from the picture on screen.
+    if (this.visible) this.under = { ...this.visible, until: now + blendMs };
     const last = this.clips[clip].seq.length - 1;
     this.play = { clip, back, to, speed: speed * this.nature.speed * (0.95 + Math.random() * 0.1) };
     this.at = at ?? (back ? last : 0);
@@ -157,7 +159,8 @@ class Dog {
     // Ease into each new speed.
     const speed = play.speed * (this.leaving ? hurried : 1);
     this.pace += (speed - this.pace) * Math.min(1, delta / 250);
-    const move = delta * fps * this.pace / 1000;
+    // A delayed tick should not jump past the frames already loaded.
+    const move = Math.min(lookahead, delta * fps * this.pace / 1000);
     if (play.clip === "paw") {
       // Hold the paw up while the pointer stays, or a moment when praised; then put it down.
       const up = (this.hovered || now < this.pawUntil) && this.mood !== "herd" && !this.wish;
@@ -174,27 +177,42 @@ class Dog {
     // Only a clip that stays in its pose can stop early.
     if (this.leaving && home[play.clip] && now - this.startedAt > 200 && exits.includes(Math.floor(this.at))) this.next(now, world);
   }
-  frame(ahead = 0) {
-    const clip = this.clips[this.play.clip];
-    const i = Math.floor(this.at) + (this.play.back ? -ahead : ahead);
-    return clip.seq[Math.max(0, Math.min(this.last, i))];
+  frame() {
+    return this.clips[this.play.clip].seq[Math.floor(this.at)];
   }
-  shown(ahead = 0) { return { clip: this.play.clip, frame: this.frame(ahead) }; }
+  // A pose may hold for many steps without a redraw. Load distinct pictures,
+  // following the stride across its seam and both directions of a paw lift.
+  preload(out, direction) {
+    const { clip } = this.play, { seq, loop } = this.clips[clip];
+    let i = Math.floor(this.at), previous = seq[i], remaining = lookahead;
+    while (remaining > 0) {
+      i += direction;
+      // A mood change can cancel the repeat on the next tick. Warm both paths.
+      if (loop && this.strides && !this.leaving && i === loop[1]) {
+        for (let j = 0; j < remaining; j++) out.push([clip, seq[loop[0] + j], 0]);
+      }
+      if (i < 0 || i >= seq.length) break;
+      if (seq[i] === previous) continue;
+      previous = seq[i];
+      out.push([clip, previous, 0]);
+      remaining--;
+    }
+  }
   // What to draw, back to front: [clip, frame, opacity].
   layers(now) {
-    const top = this.shown(), out = [];
+    const top = { clip: this.play.clip, frame: this.frame() }, out = [];
     let opacity = 1;
     if (this.under && now < this.under.until) {
-      out.push([this.under.clip, this.under.frame, 1]);
-      opacity = Math.max(0.05, 1 - (this.under.until - now) / blendMs);
+      // Fade in the new pose, then fade out the old silhouette. Keeping one
+      // layer opaque avoids a dip in brightness where the two dogs overlap.
+      const t = 1 - (this.under.until - now) / blendMs;
+      out.push([this.under.clip, this.under.frame, Math.min(1, 2 * (1 - t))]);
+      opacity = Math.min(1, 2 * t);
     } else this.under = null;
-    // Load the frames to come, so that none flashes in late.
-    const seen = new Set([top.frame]);
-    for (let n = 1; n <= 5; n++) {
-      const { clip, frame } = this.shown(n);
-      if (!seen.has(frame)) { seen.add(frame); out.push([clip, frame, 0]); }
-    }
+    this.preload(out, this.play.back ? -1 : 1);
+    if (top.clip === "paw") this.preload(out, -1);
     out.push([top.clip, top.frame, opacity]);
+    this.visible = top;
     return out;
   }
 }
@@ -227,7 +245,7 @@ export default class BorderCollie extends View {
     });
     cx.timer.every(tickMs, (next) => {
       const w = window();
-      const real = Date.now(), delta = Math.min(real - this.lastTick, 120);
+      const real = Date.now(), delta = Math.max(0, Math.min(real - this.lastTick, 120));
       if (!w?.visible) { this.lastTick = real; return; }
       // Half the redraws while another app is in front.
       if (!w.active && real - this.lastTick < 2 * tickMs - 6) return;
