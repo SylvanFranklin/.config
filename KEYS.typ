@@ -119,7 +119,7 @@
 
 #section("raymarch", (
   ("⌘ space", "open raymarch (also on the mini)"),
-  ("⇧ ⌘ C", "cursor effects menu"),
+  ("⇧ ⌘ C", "toggle caffeination"),
   ("⇧ ⌘ E", "open Hemogram"),
   ("⇧ ⌘ I", "quick agent in a new Rex tab"),
   ("⌥ ⇧ O", "toggle octopus"),

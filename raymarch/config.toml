@@ -99,12 +99,12 @@ pick_color = "alt+p"
 "menu_bar:search" = "alt+shift+i"
 "downloads:show_last" = "alt+shift+d"
 "script:lua:tailscale-procs" = "ctrl+alt+shift+cmd+t"
-"cursor:effects" = "shift+cmd+c"
 "cursor:effects/Octopus" = "alt+shift+o"
 "cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
 "agent:quick" = "shift+cmd+i"
+"macos:caffeinate" = "shift+cmd+c"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
