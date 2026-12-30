@@ -1,0 +1,25 @@
+# Reload in Leaflet with :reload
+[reader]
+traffic_lights = false
+dark = false
+fit = "page"          # page or width
+zoom = 100            # percent of the chosen fit
+scroll_step = 60
+cache_mib = 128       # decoded image cache
+# dictionary = "~/Documents/glossary.tsv"  # word, tab, definition
+
+[library]
+raymarch = true       # inherit [extensions.pdf] paths and exclude
+paths = []            # additional roots
+exclude = []          # extra folder names, node_modules is always skipped
+# lists = ["~/Documents/reading-list.txt"]  # one PDF path per line
+
+# Named roots join the library. Type @papers in the dashboard to narrow it.
+[collections]
+# papers = "~/Papers"
+
+# Left side is a single key. Right side is a key or a :command.
+[keys]
+# "H" = "C-o"
+# "L" = "C-i"
+# "r" = ":reload"
