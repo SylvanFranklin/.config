@@ -170,4 +170,4 @@
 
 ⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows and ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. ⌘ ⇧ M, ⌥ ⇧ M and Hyper M move the focused workspace to the next monitor directly. Hyper C/Y moves a window to workspace C/Y. The Raymarch commands `spaceman:workspace_to_next_display` and `spaceman:return_apps_home` remain available by name.
 
-Raymarch command shortcuts: ⌥ D/P/I/U/O/C opens dictionary, color picker, brew install, brew uninstall, OCR, or area screenshot. ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.
+Raymarch command shortcuts: ⌥ D/P/O/C opens dictionary, color picker, OCR, or area screenshot. Choose Brew Install or Brew Uninstall from ⌘ K. ⌥ ⇧ S/P/T/V/I/D runs sleep, Spotify playback, transcription history, paste last transcription, menu search, or last download.

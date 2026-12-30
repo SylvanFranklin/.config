@@ -66,6 +66,9 @@ clear = ["escape"]
 back = ["escape"]
 close_agent = ["ctrl+c"]   # on an agent or in its terminal preview: close its pane, which stops the agent
 
+[extensions.brew]
+actions_only = true
+
 [extensions.clipboard]
 placeholder = "Search clipboard…"
 
@@ -86,8 +89,6 @@ disabled = ["spotify:ai", "tailscale:clipboard", "tailscale:receive", "tailscale
 "clipboard:history" = "shift+cmd+h"
 "dictionary:search" = "alt+d"
 pick_color = "alt+p"
-"brew:install" = "alt+i"
-"brew:uninstall" = "alt+u"
 "screenshot:ocr" = "alt+o"
 "spotify:play_pause" = "alt+shift+p"
 
