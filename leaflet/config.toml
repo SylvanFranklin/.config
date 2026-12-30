@@ -1,7 +1,7 @@
 # Reload in Leaflet with :reload
 [reader]
 traffic_lights = false
-dark = false
+dark = true
 fit = "page"          # page or width
 zoom = 100            # percent of the chosen fit
 scroll_step = 60

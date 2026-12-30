@@ -72,7 +72,7 @@ placeholder = "Search clipboard…"
 [apps.shortcuts]
 Spotify = "⌥ S"
 Rex = "⌥ R"
-sioyek = "⌥ Y"
+Leaflet = "⌥ Y"
 
 [commands]
 disabled = ["spotify:ai", "tailscale:clipboard", "tailscale:receive", "tailscale:send"]
@@ -132,7 +132,7 @@ Mail = "alt+m"
 Anki = "alt+n"
 Spotify = "alt+s"
 Xcode = "alt+x"
-sioyek = "alt+y"
+Leaflet = "alt+y"
 Rex = "alt+r"
 Blick = "alt+v"
 Figma = "ctrl+alt+shift+cmd+f"
@@ -159,7 +159,7 @@ keepassxc_database = "~/Passwords.kdbx"
 enabled = true
 paths = ["~"]
 exclude = ["node_modules"]
-app = "sioyek"
+app = "Leaflet"
 
 [extensions.files]
 enabled = true

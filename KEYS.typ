@@ -53,7 +53,7 @@
   ("⌥ N", "anki → ANKI"),
   ("⌥ S", "music → MUSIC"),
   ("⌥ X", "xcode → X"),
-  ("⌥ Y", "sioyek → SIOYEK"),
+  ("⌥ Y", "Leaflet → LEAFLET"),
   ("hyper F", "figma → FIGMA"),
   ("hyper O", "isocast → ISOCAST"),
   ("hyper V", "davinci resolve → DAVINCI"),
@@ -68,7 +68,7 @@
   ("⌥ ⇧ C", "move window → AGENTHARNESS"),
   ("⌥ ⇧ S", "move window → MUSIC"),
   ("⌥ ⇧ Y", "move window → RAYCASTAI"),
-), note: "1 GHOSTTY 2 HELIUM 3 LOCATOR 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 SIOYEK 0 DAVINCI")
+), note: "1 GHOSTTY 2 HELIUM 3 LOCATOR 4 VESKTOP 5 MSG\n6 FIGMA 7 PROTONPASS 8 ANKI 9 LEAFLET 0 DAVINCI")
 
 #section("aerospace · windows (when enabled)", (
   ("⌥ J / ⌥ ↑", "focus down / up"),
@@ -127,7 +127,7 @@
   ("⌥ ⇧ N", "turn off cursor effects"),
   ("⌥ A/W/E/L", "Herdr / Hemium / Finder / Ghostty"),
   ("⌥ F/G/M/N", "OpenPencil / Messages / Mail / Anki"),
-  ("⌥ S/X/Y/R/V", "Spotify / Xcode / sioyek / Rex / Blick"),
+  ("⌥ S/X/Y/R/V", "Spotify / Xcode / Leaflet / Rex / Blick"),
   ("⌥ T", "ChatGPT"),
   ("hyper F/O/D/X/T", "Figma / Isocast / Vesktop / Excel / Tailscale"),
 ), file: "raymarch/config.toml")
@@ -163,6 +163,8 @@
 ), note: "spotlight (⌘ space) is off")
 
 = bloodcirculation
+
+⌥ Y opens or focuses Leaflet on workspace 6. ⌥ 6 switches there. ⇧ ⌘ P finds a PDF in Raymarch and opens it in Leaflet. Escape in the reader returns to the PDF picker.
 
 ⌥ 1–0 switches workspaces and ⌥ ⇧ 1–0 moves windows. ⌃ ⌥ H/J/K/L focuses windows and ⌘ ⌥ ⇧ H/J/K/L moves them. ⌥ space toggles floating, ⌥ / changes split direction, ⌥ = balances, and ⌥ tab returns to the previous workspace. ⌘ ⇧ M, ⌥ ⇧ M and Hyper M move the focused workspace to the next monitor directly. Hyper C/Y moves a window to workspace C/Y. The Raymarch commands `spaceman:workspace_to_next_display` and `spaceman:return_apps_home` remain available by name.
 

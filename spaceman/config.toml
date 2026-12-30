@@ -190,7 +190,7 @@ workspace = 8
 windows = "all"
 
 [[rules]]
-bundle_id = "info.sioyek.sioyek"
+bundle_id = "com.sylvan.leaflet"
 action = "route"
 workspace = 6
 windows = "all"
