@@ -114,3 +114,9 @@ fi
 [[ ! -r '/Users/sylvanfranklin/.opam/opam-init/init.zsh' ]] || source '/Users/sylvanfranklin/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null; true
 # END opam configuration
 export PATH="/Users/sylvanfranklin/.bun/bin:$PATH"
+
+# Inline Codex starts at the cursor. Move it to the bottom after Herdr has
+# had time to size the grid slot during shell startup.
+if [[ -n ${HC_TERMINAL_ID:-} && ${1:-} == codex && ${2:-} == --no-alt-screen && -t 1 && -o interactive ]]; then
+  printf '\033[999;1H'
+fi
