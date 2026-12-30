@@ -123,7 +123,6 @@
   ("⇧ ⌘ C", "toggle caffeination"),
   ("⇧ ⌘ O", "toggle Bloodrop theater"),
   ("⇧ ⌘ E", "open Hemogram"),
-  ("⇧ ⌘ I", "quick agent in a new Rex tab"),
   ("⌥ ⇧ O", "toggle octopus"),
   ("⌥ ⇧ W", "toggle whip"),
   ("⌥ ⇧ N", "turn off cursor effects"),
