@@ -1,7 +1,11 @@
-# Herdr runs agents as zsh -lic with the program in $1. Draw before loading
-# completions so tty echo shows the draft where Claude will take it over.
-if [[ -n ${HC_TERMINAL_ID:-} && ${1:-} == claude && -t 1 && -o interactive ]]; then
-  printf '\033[999;1H\033[3A❯ '
+# Herdr runs agents as zsh -lic with the program in $1.
+if [[ -n ${HC_TERMINAL_ID:-} && -t 1 && -o interactive ]]; then
+  case ${1:-} in
+    # Inline Codex starts at the cursor. Anchor it to the last terminal row.
+    codex) [[ ${2:-} != --no-alt-screen ]] || printf '\033[999;1H' ;;
+    # Show the draft where Claude will take it over while completions load.
+    claude) printf '\033[999;1H\033[3A❯ ' ;;
+  esac
 fi
 
 autoload -U colors && colors
