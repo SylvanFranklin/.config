@@ -21,6 +21,9 @@ export function slotsOf(root) {
 // False when Herdr took a dead terminal out and left its header behind.
 export const whole = (root, slots) => JSON.stringify(root).split('"agent-grid-head"').length - 1 === slots.length;
 
+// One thin line between the cells. The theme's "border" is black; "input" shows.
+const LINES = { gap: 16, divider: { width: 1, color: "input" }, resizable: false };
+
 const rowsOf = (slots) => slots.length < 3 ? [slots] : [slots.slice(0, 2), slots.slice(2)];
 
 export function withoutGrid(root) {
@@ -37,9 +40,9 @@ export function withGrid(root, slots) {
   const work = find(tree, "work");
   let n = 0;
   work.children.splice(work.children.findIndex((c) => c.id === "work-body") + 1, 0, {
-    id: "agent-grid", type: "column", gap: 16, resizable: false,
+    id: "agent-grid", type: "column", ...LINES,
     children: rowsOf(slots).map((row, r) => ({
-      id: `agent-grid-row-${r}`, type: "row", gap: 16, resizable: false,
+      id: `agent-grid-row-${r}`, type: "row", ...LINES,
       children: row.map((terminal) => {
         const i = n++;
         return {
