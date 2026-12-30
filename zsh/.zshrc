@@ -1,3 +1,9 @@
+# Herdr runs agents as zsh -lic with the program in $1. Draw before loading
+# completions so tty echo shows the draft where Claude will take it over.
+if [[ -n ${HC_TERMINAL_ID:-} && ${1:-} == claude && -t 1 && -o interactive ]]; then
+  printf '\033[999;1H\033[3A❯ '
+fi
+
 autoload -U colors && colors
 [[ -o interactive ]] && bindkey -e
 PS1="%{$fg[magenta]%}%~%{$fg[red]%} %{$reset_color%}$%b "
