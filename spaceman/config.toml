@@ -60,7 +60,7 @@ action = "float"
 [[rules]]
 bundle_id = "com.mitchellh.ghostty"
 action = "route"
-workspace = 1
+workspace = "T"
 windows = "all"
 
 [[rules]]
