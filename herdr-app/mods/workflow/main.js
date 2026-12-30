@@ -22,6 +22,9 @@ function reopenTab() {
   if (spaceExists) run("tab.move", { index: entry.index });
 }
 import { goFolder } from "./locations.js";
+// Agents start in the home folder, not in the folder of the shown pane.
+const agentFolder = () => spaces().find(s => s.active)?.machine ? undefined : home();
+
 export default class Workflow extends View {
   init(_props, cx) {
     cx.spawn(async cx => { for (;;) {
@@ -63,14 +66,14 @@ export default class Workflow extends View {
         if (this.lastSpace && spaces().some(s => s.id === this.lastSpace)) run("space.select", { id: this.lastSpace });
       }
       else if (c === "settle") { const tab = focused()?.tab; if (tab) run("tab.settle", { id: tab }); }
-      else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"] });
-      else if (c === "codex-split") run("pane.split", { direction: "right", argv: ["codex", "--no-alt-screen"] });
-      else if (c === "claude") run("tab.new", { argv: ["claude"] });
+      else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"], folder: agentFolder() });
+      else if (c === "codex-split") run("terminal.open", { place: "right", argv: ["codex", "--no-alt-screen"], folder: agentFolder() });
+      else if (c === "claude") run("tab.new", { argv: ["claude"], folder: agentFolder() });
       else if (c === "scripts") run("tab.new", { name: "scripts", argv: ["bash", home() + "/.config/scripts/script-picker.sh", focused()?.cwd || home()] });
       else if (c === "typst") run("tab.new", { name: "typst", argv: ["bash", home() + "/.config/scripts/typst-preview-picker.sh", focused()?.cwd || home()] });
       else if (c === "links") run("tab.new", { argv: ["bash", home() + "/.config/scripts/links-picker.sh"] });
       else if (c === "pdf") run("tab.new", { name: "pdf", argv: ["bash", home() + "/.config/scripts/open-pdf.sh"] });
-      else if (c === "pi") run("tab.new", { name: "pi", argv: ["pi"], folder: focused()?.cwd || undefined });
+      else if (c === "pi") run("tab.new", { name: "pi", argv: ["pi"], folder: agentFolder() });
       cx.notify();
     }});
   }

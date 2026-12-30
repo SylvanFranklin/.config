@@ -71,6 +71,17 @@ export function nextSlots(slots, list, free) {
   return next;
 }
 
+// Adds a new agent at the end. A full grid gives it the slot of the agent that needs
+// you least (working, then idle; the longest first), but not the one you are in.
+export function withNew(slots, list, address, holder) {
+  if (slots.length < MAX) return [...slots, address];
+  const by = Object.fromEntries(list.map((a) => [a.address, a]));
+  const rank = (s) => by[s] ? RANK[by[s].status] : 4;
+  const [out] = slots.filter((s) => s !== holder)
+    .sort((a, b) => rank(b) - rank(a) || (by[a]?.since ?? 0) - (by[b]?.since ?? 0));
+  return slots.map((s) => s === out ? address : s);
+}
+
 export function neighbor(slots, index, direction) {
   if (index < 0) return slots[0];
   const rows = rowsOf(slots), r = index < 2 ? 0 : 1, c = index % 2;

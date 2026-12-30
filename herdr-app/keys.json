@@ -82,6 +82,8 @@
   },
   "layout:minimal": {
     "cmd-j": "agent-grid.toggle",
+    "cmd-e": "agent-grid.codex",
+    "cmd-b": "agent-grid.claude",
     "cmd-1": "agent-grid.slot-1",
     "cmd-2": "agent-grid.slot-2",
     "cmd-3": "agent-grid.slot-3",

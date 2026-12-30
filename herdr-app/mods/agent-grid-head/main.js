@@ -4,12 +4,14 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, focused, props, run, theme } from "herdr";
+import { agents, focused, panes, props, run, theme } from "herdr";
 
 export default class AgentGridHead extends View {
   render() {
     const t = theme(), { terminal, number } = props() ?? {};
-    const a = agents().find((x) => x.address === terminal);
+    const pane = panes().find((p) => p.terminal === terminal);
+    // A new agent reports no status for a moment.
+    const a = agents().find((x) => x.address === terminal) ?? (pane && { space_name: "new", title: pane.title, program: pane.program });
     if (!a) return div().size_full().bg(t.chrome);
     const on = focused()?.terminal === terminal;
     return h_flex().id(`grid-head-${terminal}`).size_full().px(10).gap(10).items_center()
