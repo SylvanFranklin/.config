@@ -2,9 +2,8 @@
   "theme_dark": "herdr",
   "theme_light": "herdr",
   "confirm_close": "never",
-  "tray_icon": false,
-  "font_size": 24,
-  "ui_font_size": 12,
+  "font_size": 20,
+  "ui_font_size": 8,
   "font_family": "Menlo",
   "padding_x": 0,
   "padding_y": 0,
@@ -32,6 +31,7 @@
   "native_completion": false,
   "native_editing": false,
   "native_prompt": false,
+  "tray_icon": false,
   "agents": {
     "auto_acp": false
   },
