@@ -2,7 +2,7 @@
 name = "words:reverse_dictionary"
 description = "Find a forgotten word by describing its meaning or definition."
 symbol = "text.magnifyingglass"
-argument = "Describe a word"
+argument = "Describe a word  /  filter spellings"
 output = "search"
 timeout = 600
 ]]

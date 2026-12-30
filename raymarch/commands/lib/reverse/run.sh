@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 cd "$(dirname "$0")"
 cache="$HOME/Library/Caches/dev.raymarch.Raymarch"
 mkdir -p "$cache"
