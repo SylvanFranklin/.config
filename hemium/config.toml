@@ -1,0 +1,53 @@
+# Hemium watches this file. Uncomment only the settings you want to manage.
+# Check changes with hemium --check-config. See hemium --commands for shortcut names.
+
+[window]
+# traffic_lights = false  # applies on next launch
+
+[browser]
+# keyboard_only = true    # hides toolbar buttons regardless of their settings
+# layout = "classic"      # classic, compact, vertical, dynamic
+# zen_mode = false
+# zen_mode_sidebar_pinned = false
+# zen_mode_top_chrome_pinned = true
+# centered_location_bar = false
+# minimal_location_bar = false
+# rounded_frame = false
+# native_frame_materials = false
+# shift_right_click_context_menu = false
+# bookmarks = "never"     # always, new_tab, never
+
+[tabs]
+# new_tab_next_to_active = true
+# mru_tab_cycling = true
+# persistent_pins = true
+# vertical_right_aligned = true
+# collapsed = false
+# width = 240             # 120 to 600 pixels
+# search_pinned = false
+
+[toolbar]
+# back = true
+# forward = true
+# reload = true
+# home = false
+# avatar = false
+# extensions = true
+# media = false
+# menu = true
+# progress_bar = true
+# zoom_indicator = true
+# vertical_tabs_collapse = true
+# dynamic_new_tab = true
+
+[startup]
+# mode = "restore"        # restore, new_tab, urls
+# urls = ["https://example.com/"]
+
+[extensions]
+# pinned = ["blockjmkbacgjkknlgpkjjiijinjdanf"]  # ordered installed IDs, [] unpins all
+
+[shortcuts]
+# Meta = Command, Alt = Option. Replace customizations for each named command.
+# new_tab = { added = ["Control+KeyT"], removed = ["Meta+KeyT"] }
+# reload = {}             # restore built-in bindings for this command
