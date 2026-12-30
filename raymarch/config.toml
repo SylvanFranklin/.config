@@ -125,7 +125,7 @@ output = "silent"
 Herdr = "alt+a"
 Hemium = "alt+w"
 Finder = "alt+e"
-Locator = "alt+l"
+Ghostty = "alt+l"
 OpenPencil = "alt+f"
 Messages = "alt+g"
 Mail = "alt+m"
@@ -206,7 +206,7 @@ enabled = true
 enabled = true
 
 [extensions.downloads]
-use_locator = true
+use_locator = false
 enabled = true
 
 [extensions.cursor]
