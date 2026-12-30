@@ -1,11 +1,7 @@
-# Herdr runs agents as zsh -lic with the program in $1.
-if [[ -n ${HC_TERMINAL_ID:-} && -t 1 && -o interactive ]]; then
-  case ${1:-} in
-    # Inline Codex starts at the cursor. Anchor it to the last terminal row.
-    codex) [[ ${2:-} != --no-alt-screen ]] || printf '\033[999;1H' ;;
-    # Show the draft where Claude will take it over while completions load.
-    claude) printf '\033[999;1H\033[3A❯ ' ;;
-  esac
+# Herdr runs agents as zsh -lic with the program in $1. Draw before loading
+# completions so tty echo shows the draft where Claude will take it over.
+if [[ -n ${HC_TERMINAL_ID:-} && ${1:-} == claude && -t 1 && -o interactive ]]; then
+  printf '\033[999;1H\033[3A❯ '
 fi
 
 autoload -U colors && colors
@@ -114,9 +110,3 @@ fi
 [[ ! -r '/Users/sylvanfranklin/.opam/opam-init/init.zsh' ]] || source '/Users/sylvanfranklin/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null; true
 # END opam configuration
 export PATH="/Users/sylvanfranklin/.bun/bin:$PATH"
-
-# Inline Codex starts at the cursor. Move it to the bottom after Herdr has
-# had time to size the grid slot during shell startup.
-if [[ -n ${HC_TERMINAL_ID:-} && ${1:-} == codex && ${2:-} == --no-alt-screen && -t 1 && -o interactive ]]; then
-  printf '\033[999;1H'
-fi

@@ -9,7 +9,10 @@ import { slotsOf, doneAgents, whole, withGrid, withoutGrid, nextSlots, withNew, 
 
 const FOCUS_MS = 2000; // how long to wait for a focus request to land
 const START_MS = 10000; // how long to wait for a new agent's terminal
-const START = { claude: ["claude"], codex: ["codex", "--no-alt-screen"] };
+// Let fullscreen Codex redraw on resize. Keep one status row above INSERT
+// so the prompt shares Claude's baseline even in a narrow quadrant.
+const codexArgs = ["codex", "-c", 'tui.status_line=["context-remaining","weekly-limit"]'];
+const START = { claude: ["claude"], codex: codexArgs };
 
 export default class AgentGrid extends View {
   init(_props, cx) {

@@ -1,5 +1,8 @@
 import { View, div } from "gpui-kit";
 import { nextCommand, run, home, focused, panes, exec, spaces, readTextFile, writeTextFile, notify } from "herdr";
+// Let fullscreen Codex redraw on resize. Keep one status row above INSERT
+// so the prompt shares Claude's baseline even in a narrow quadrant.
+const codexArgs = ["codex", "-c", 'tui.status_line=["context-remaining","weekly-limit"]'];
 const closedTabs = [];
 
 function rememberTab(tabId, pane) {
@@ -7,7 +10,7 @@ function rememberTab(tabId, pane) {
   const tab = space?.tabs.find(t => t.id === tabId);
   if (!space || !tab) return;
   const program = pane?.program;
-  const argv = program && !program.shell && program.key !== "agent"
+  const argv = program?.key === "codex" ? codexArgs : program && !program.shell && program.key !== "agent"
     ? [program.key === "program" ? program.name : program.key]
     : undefined;
   closedTabs.push({ space: space.id, index: tab.index, name: tab.named ? tab.name : undefined, folder: pane?.cwd || undefined, argv });
@@ -66,8 +69,8 @@ export default class Workflow extends View {
         if (this.lastSpace && spaces().some(s => s.id === this.lastSpace)) run("space.select", { id: this.lastSpace });
       }
       else if (c === "settle") { const tab = focused()?.tab; if (tab) run("tab.settle", { id: tab }); }
-      else if (c === "codex") run("tab.new", { argv: ["codex", "--no-alt-screen"], folder: agentFolder() });
-      else if (c === "codex-split") run("terminal.open", { place: "right", argv: ["codex", "--no-alt-screen"], folder: agentFolder() });
+      else if (c === "codex") run("tab.new", { argv: codexArgs, folder: agentFolder() });
+      else if (c === "codex-split") run("terminal.open", { place: "right", argv: codexArgs, folder: agentFolder() });
       else if (c === "claude") run("tab.new", { argv: ["claude"], folder: agentFolder() });
       else if (c === "scripts") run("tab.new", { name: "scripts", argv: ["bash", home() + "/.config/scripts/script-picker.sh", focused()?.cwd || home()] });
       else if (c === "typst") run("tab.new", { name: "typst", argv: ["bash", home() + "/.config/scripts/typst-preview-picker.sh", focused()?.cwd || home()] });
