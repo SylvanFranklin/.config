@@ -40,6 +40,8 @@ mole
 /containers/podman-connections.json
 /containers/podman-connections.json.lock
 /containers/podman/machine/*/*.lock
+/containers/podman/machine/*/leaflet-*.ign
+/containers/podman/machine/*/leaflet-*.json
 
 # Herdr app state and generated files
 /herdr-app/view.json
