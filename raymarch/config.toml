@@ -19,6 +19,8 @@ paths = [
 max_depth = 2
 # true = list every app as soon as the launcher opens; false = only after typing.
 expanded = true
+# Give newly added commands a temporary lift alongside frequent results.
+prefer_new_commands = true
 # Keep the root search text when the launcher closes.
 keep_query = true
 # Always listed last when text is typed, also when nothing matches.
@@ -167,6 +169,7 @@ app = "Leaflet"
 enabled = true
 
 [extensions.rex]
+in_root = false
 enabled = true
 
 [extensions.tailscale]
@@ -177,6 +180,7 @@ phone = "iphone172"
 enabled = true
 
 [extensions.herdr]
+in_root = false
 enabled = true
 
 [extensions.system_settings]
