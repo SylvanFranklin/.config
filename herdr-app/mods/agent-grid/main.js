@@ -5,7 +5,7 @@
 
 import { View, div } from "gpui-kit";
 import { agents, panes, focused, layout, nextCommand, run, checking, home, spaces } from "herdr";
-import { slotsOf, whole, withGrid, withoutGrid, nextSlots, withNew, neighbor } from "./grid.js";
+import { slotsOf, doneAgents, whole, withGrid, withoutGrid, nextSlots, withNew, neighbor } from "./grid.js";
 
 const FOCUS_MS = 2000; // how long to wait for a focus request to land
 const START_MS = 10000; // how long to wait for a new agent's terminal
@@ -63,10 +63,10 @@ export default class AgentGrid extends View {
   }
 
   open() {
-    const slots = nextSlots([], this.list(), () => false);
+    const list = this.list(), slots = nextSlots([], list, () => false);
     this.since = {}; this.sent = {}; this.last = null;
     this.pane = focused()?.pane ?? null;
-    run("layout.set", { layout: withGrid(layout(), slots) });
+    run("layout.set", { layout: withGrid(layout(), slots, doneAgents(list)) });
     const here = focused()?.terminal;
     this.focus(here && slots.includes(here) ? here : slots.find(Boolean));
   }
@@ -103,9 +103,11 @@ export default class AgentGrid extends View {
     const now = Date.now(), added = this.arrived(now);
     if (added) this.fresh[added] = now;
     const list = this.list(), at = focused();
+    const done = doneAgents(list);
     if (added) {
       if (slots.includes(added)) return;
-      run("layout.set", { layout: withGrid(layout(), withNew(slots, list, added, this.want?.terminal ?? at?.terminal)) });
+      const next = withNew(slots, list, added, this.want?.terminal ?? at?.terminal);
+      run("layout.set", { layout: withGrid(layout(), next, done) });
       this.focus(added);
       return;
     }
@@ -136,10 +138,11 @@ export default class AgentGrid extends View {
     const free = (s) => now - this.since[s] > 1000 && (s !== holder || now - (this.sent[s] ?? 0) < 5000);
     const next = nextSlots(slots, list, free);
 
-    const same = whole(layout()) && next.every((s, i) => s === slots[i]);
+    // A completion can change just the halo. Leave keyboard focus alone.
+    const same = next.every((s, i) => s === slots[i]);
+    if (!same || !whole(layout(), done)) run("layout.set", { layout: withGrid(layout(), next, done) });
     if (same && (!lost || this.want)) return;
     for (const s of Object.keys(this.since)) if (!next.includes(s)) { delete this.since[s]; delete this.sent[s]; }
-    if (!same) run("layout.set", { layout: withGrid(layout(), next) });
     const i = lost ? this.last.index : Math.max(slots.indexOf(holder), 0);
     if (lost) this.last = null;
     this.focus(holder && next.includes(holder) ? holder : next[i] ?? next.find(Boolean));

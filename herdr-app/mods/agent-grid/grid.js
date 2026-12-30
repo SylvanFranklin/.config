@@ -9,7 +9,7 @@ const find = (node, id) => node?.id === id ? node
 
 // Herdr takes a dead terminal's block out of the layout and folds what is left
 // into its parent, so go by the ids' prefix and by what the blocks show.
-const ours = (node) => /^agent-grid(-(row|slot|head|term)-\d+)?$/.test(node.id);
+const ours = (node) => /^agent-grid(-(row|slot|head|term|halo)-\d+)?$/.test(node.id);
 const empty = () => Array(MAX).fill(null);
 
 // Read by id so closing a terminal never renumbers the remaining slots.
@@ -19,11 +19,15 @@ export function slotsOf(root) {
 }
 
 // Herdr collapses rows when a terminal exits. Also upgrade the old header layout.
-export function whole(root) {
+export function whole(root, done) {
   const rows = find(root, "agent-grid")?.children;
   return rows?.length === 2 && rows.every((row, r) =>
-    row.children?.length === 2 && row.children.every((cell, c) =>
-      cell.id === `agent-grid-term-${2 * r + c}`));
+    row.children?.length === 2 && row.children.every((cell, c) => {
+      const i = 2 * r + c;
+      const block = cell.id === `agent-grid-halo-${i}` ? cell.children?.[0] : cell;
+      return block?.id === `agent-grid-term-${i}` &&
+        (cell !== block) === done.has(block.content?.terminal);
+    }));
 }
 
 export function withoutGrid(root) {
@@ -34,14 +38,27 @@ export function withoutGrid(root) {
   return tree;
 }
 
-export function withGrid(root, slots) {
+export const doneAgents = (list) => new Set(list.filter((a) => a.status === "done").map((a) => a.address));
+
+// A bright rim fading inward. Keep both strokes inside the quadrant.
+function cellFor(terminal, i, done) {
+  const block = {
+    id: `agent-grid-term-${i}`, type: "block",
+    content: terminal ? { terminal } : { mod: "agent-grid-empty", props: { number: i + 1 } },
+  };
+  if (!done.has(terminal)) return block;
+  return {
+    id: `agent-grid-halo-${i}`, type: "column", gap: 0, resizable: false,
+    border: { width: 1, color: "#44FAFF" },
+    children: [{ ...block, border: { width: 1, color: "#087E88" } }],
+  };
+}
+
+export function withGrid(root, slots, done) {
   const tree = withoutGrid(root);
   for (const id of HIDES) find(tree, id).hidden = true;
   const work = find(tree, "work");
-  const cells = empty().map((_, i) => ({
-    id: `agent-grid-term-${i}`, type: "block",
-    content: slots[i] ? { terminal: slots[i] } : { mod: "agent-grid-empty", props: { number: i + 1 } },
-  }));
+  const cells = empty().map((_, i) => cellFor(slots[i], i, done));
   work.children.splice(work.children.findIndex((c) => c.id === "work-body") + 1, 0, {
     id: "agent-grid", type: "column", gap: 0, resizable: false,
     children: [cells.slice(0, 2), cells.slice(2)].map((row, r) => ({
