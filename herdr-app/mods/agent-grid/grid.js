@@ -71,14 +71,15 @@ export function nextSlots(slots, list, free) {
   return next;
 }
 
-// Adds a new agent at the end. A full grid gives it the slot of the agent that needs
-// you least (working, then idle; the longest first), but not the one you are in.
+// Adds a new agent at the end. In a full grid it replaces a working agent, so that you
+// always have one to prompt: the longest first, the one you are in last. With none
+// working it takes the oldest idle, then done, then blocked one, never the one you are in.
 export function withNew(slots, list, address, holder) {
   if (slots.length < MAX) return [...slots, address];
   const by = Object.fromEntries(list.map((a) => [a.address, a]));
   const rank = (s) => by[s] ? RANK[by[s].status] : 4;
-  const [out] = slots.filter((s) => s !== holder)
-    .sort((a, b) => rank(b) - rank(a) || (by[a]?.since ?? 0) - (by[b]?.since ?? 0));
+  const [out] = slots.filter((s) => s !== holder || rank(s) >= RANK.working)
+    .sort((a, b) => rank(b) - rank(a) || (a === holder) - (b === holder) || (by[a]?.since ?? 0) - (by[b]?.since ?? 0));
   return slots.map((s) => s === out ? address : s);
 }
 
