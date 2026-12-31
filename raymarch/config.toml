@@ -108,7 +108,7 @@ pick_color = "alt+p"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
 "macos:caffeinate" = "shift+cmd+c"
-"bloodrop:theater" = "shift+cmd+o"
+"screen_effects:open/Bloodrop" = "shift+cmd+o"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
