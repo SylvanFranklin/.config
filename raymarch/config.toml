@@ -107,7 +107,7 @@ pick_color = "alt+p"
 "cursor:effects/Whip" = "alt+shift+w"
 "cursor:effects/None" = "alt+shift+n"
 "hemogram:open" = "shift+cmd+e"
-"macos:caffeinate" = "shift+cmd+c"
+"macos:caffeinate" = "ctrl+alt+shift+cmd+c"
 "screen_effects:open/Bloodrop" = "shift+cmd+o"
 "screen_effects:open/Seals" = "ctrl+alt+shift+cmd+a"
 
