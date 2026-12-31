@@ -80,7 +80,7 @@ Rex = "⌥ R"
 Leaflet = "⌥ Y"
 
 [commands]
-disabled = ["spotify:ai", "tailscale:clipboard", "tailscale:receive", "tailscale:send", "words:untranslatable"]
+disabled = ["spotify:ai", "tailscale:clipboard", "tailscale:receive", "tailscale:send"]
 
 
 [hotkeys.commands]

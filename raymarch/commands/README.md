@@ -34,23 +34,6 @@ every machine it also tries the common development ports in its `ports` table. A
 a different port shows only if Tailscale Serve has it on this Mac or on an `ssh` machine.
 Use the `names` table to correct a page title.
 
-## Reverse dictionary
-
-`reverse_dictionary.lua` passes a description to the helper in `lib/reverse`.
-The first search compiles it using the Xcode command line tools. The helper uses
-the macOS dictionary, Accelerate, and a local OpenAI-compatible embeddings server.
-See `WordIndexer.Settings` for the endpoint, model, vector width and word list.
-
-The helper reuses the existing `~/Library/Caches/dev.raymarch.Raymarch/words.index`.
-A missing or incompatible index is rebuilt on demand, which can take several minutes.
-To test without opening the launcher, run this from the commands folder.
-
-```sh
-RAYMARCH_QUERY='fear of small spaces' sh lib/reverse/run.sh
-```
-
-The output is a JSON array with titles, part-of-speech labels and definitions.
-
 ## Apple logo
 
 Run `macos:proled:backlogo` on a MacBook Pro with a PROLED XDR display.

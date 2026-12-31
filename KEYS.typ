@@ -137,7 +137,7 @@
   ("⌥ I", "ai chat"),
   ("⌥ return", "ai on selected text"),
   ("⌥ D", "define word"),
-  ("⌥ ⌥", "synonym search (both ⌥)"),
+  ("⌥ U", "Lung Collapse → workspace U"),
   ("⌥ C", "screenshot to clipboard"),
   ("⌥ P", "pick color"),
   ("⌥ ⇧ P", "spotify play / pause"),
