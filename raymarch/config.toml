@@ -109,6 +109,7 @@ pick_color = "alt+p"
 "hemogram:open" = "shift+cmd+e"
 "macos:caffeinate" = "shift+cmd+c"
 "screen_effects:open/Bloodrop" = "shift+cmd+o"
+"screen_effects:open/Seals" = "ctrl+alt+shift+cmd+a"
 
 [scripts.spaceman-workspace-next-display]
 name = "spaceman:workspace_to_next_display"
