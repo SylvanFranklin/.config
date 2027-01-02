@@ -1,5 +1,5 @@
 // The agents of every space in one queue, oldest first: a new agent goes last.
-// Its helpers come below it, and the hidden tabs (Sessions) below the queue.
+// Its helpers come below it, then sessions with their numbered tabs.
 
 import { View, div, image, svg, PathBuilder } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
@@ -196,28 +196,47 @@ export default class AgentQueue extends View {
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().relative().h(31).flex_none().pl(16).items_center().text_size(11.5).text_color(t.dim)
         .when(!collapsed, el => el.child("Agents").child(this.wirePieces(wires, -1, t))))
-      .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).when(!collapsed, el => el.pr(GUTTER)).pb(14).overflow_y_scroll().track_scroll(this.scroll)
+      .child(v_flex().id("agent-list").min_h(0).px(collapsed ? 0 : 8)
+        .when(collapsed, el => el.flex_1())
+        .when(!collapsed, el => el.h(rows.length * 30).max_h("50%").flex_none().pr(GUTTER))
+        .overflow_y_scroll().track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the focused agent out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
-        .children(list)
-        .children(collapsed ? [] : this.sessionRows(t)));
+        .children(list))
+      .when(!collapsed, el => el
+        .child(h_flex().h(31).mt(8).pl(16).items_center().text_size(11.5).text_color(t.dim).flex_none().child("Sessions"))
+        .child(v_flex().id("session-list").flex_1().min_h(0).px(8).pb(14).overflow_y_scroll()
+          .children(this.sessionRows(t, sp))));
   }
 
-  // Tabs put away with Command H (tab.settle): still running, hidden from the tab bar.
-  sessionRows(t) {
-    const settled = spaces().flatMap(s => (s.tabs ?? []).filter(tab => tab.settled && !tab.active).map(tab => ({ s, tab })));
-    if (!settled.length) return [];
-    const head = h_flex().h(31).mt(8).px(8).items_center().text_size(11.5).text_color(t.dim).flex_none().child("Sessions");
-    return [head, ...settled.map(({ s, tab }) => {
-      const pane = panes().find(p => p.tab === tab.id);
-      const name = tab.named ? tab.name : pane?.program?.name ?? "Terminal";
-      return h_flex().id(`session-${tab.id}`).h(30).flex_none().px(8).gap(9).items_center().rounded(8)
-        .cursor_pointer().hover(el => el.bg(t.hover))
-        .on_click(() => { run("tab.unsettle", { id: tab.id }); run("space.select", { id: s.id }); run("tab.select", { id: tab.id }); })
-        .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(name))
-        .child(div().flex_none().max_w(110).truncate().text_size(11.5).text_color(t.dim).child(s.name))
-        .when(tab.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-        .when(tab.status === "blocked" || tab.status === "done", el => el.child(div().size(6).rounded(3).flex_none().bg(t[tab.status])));
-    })];
+  sessionRows(t, spaces) {
+    const ps = panes();
+    return spaces.flatMap(space => {
+      const head = h_flex().id(`space-${space.id}`).h(28).flex_none().px(8).gap(6).items_center().rounded(8)
+        .cursor_pointer().hover(el => el.bg(t.hover)).tooltip(space.folder)
+        .on_click(() => run("space.select", { id: space.id }))
+        .child(div().w(12).flex_none().text_color(t.accent).child(space.active ? "▶" : ""))
+        .child(div().flex_1().min_w(0).truncate().font_bold().text_color(t.foreground).child(space.name));
+      // Match the tab bar's numbering. Put away tabs stay available after the numbered ones.
+      const visible = space.tabs.filter(tab => !tab.settled || tab.active);
+      const hidden = space.tabs.filter(tab => tab.settled && !tab.active);
+      return [head, ...visible.concat(hidden).map((tab, i) => {
+        const active = space.active && tab.active;
+        const settled = i >= visible.length;
+        const program = ps.find(p => p.tab === tab.id && p.program?.agent)?.program ?? ps.find(p => p.tab === tab.id)?.program;
+        const title = tab.named ? tab.name : program?.name ?? "Terminal";
+        return h_flex().id(`session-${tab.id}`).h(24).flex_none().pl(42).pr(8).gap(6).items_center().rounded(6)
+          .when(active, el => el.bg(t.raised)).cursor_pointer().hover(el => el.bg(t.hover)).tooltip(title)
+          .on_click(() => {
+            if (settled) run("tab.unsettle", { id: tab.id });
+            run("space.select", { id: space.id });
+            run("tab.select", { id: tab.id });
+          })
+          .child(div().flex_none().text_color(active ? t.accent : t.dim).child(settled ? "↩" : String(i + 1)))
+          .child(div().flex_1().min_w(0).truncate().text_color(active ? t.foreground : settled ? t.dim : t.muted).child(title))
+          .when(tab.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
+          .when(tab.status === "blocked" || tab.status === "done", el => el.child(div().size(6).rounded(3).flex_none().bg(t[tab.status])));
+      })];
+    });
   }
 }
