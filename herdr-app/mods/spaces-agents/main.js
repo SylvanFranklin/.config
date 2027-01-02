@@ -1,9 +1,10 @@
-// The agents of every space in one queue, oldest first: a new agent goes last.
+// The Neovim of ~/funny (kept open by mods/workflow), then
+// the agents of every space in one queue, oldest first: a new agent goes last.
 // Its helpers come below it, then sessions with their numbered tabs.
 
 import { View, div, image, svg, PathBuilder } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, agents, terminals, focused, setAgentOrder, nextCommand, run, theme, shared, setShared, layout } from "herdr";
+import { spaces, panes, agents, terminals, focused, setAgentOrder, nextCommand, run, home, theme, shared, setShared, layout } from "herdr";
 import { GUTTER, WIDTH, FLOOR_MS, laneX, reach, moving, glide, part, bezier } from "./wires.js"; // a copy of border-collie/wires.js
 
 function find(node, id) {
@@ -21,6 +22,8 @@ const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
 // Terminal addresses count up (t9, t1a, t1b), so they give the order of start.
 const serial = (a) => a.address.split("/").pop();
 const byStart = (a, b) => serial(a).length - serial(b).length || (serial(a) < serial(b) ? -1 : serial(a) > serial(b) ? 1 : 0);
+
+const EDITOR_H = 61; // a 31 header and a 30 row
 
 export default class AgentQueue extends View {
   init(_props, cx) {
@@ -140,11 +143,11 @@ export default class AgentQueue extends View {
     return order.map(address => ({ address, wire: wires[address], row: at.get(address), lane: this.lanes[address] }));
   }
 
-  // The pieces of wire beside row `i` (-1: the header above the list).
+  // The pieces of wire beside row `i` (-1: the header above the list, -2: the editor above that).
   wirePieces(wires, i, t) {
-    const now = Date.now(), left = WIDTH - GUTTER, high = i < 0 ? 31 : 30;
+    const now = Date.now(), left = WIDTH - GUTTER, high = i === -2 ? EDITOR_H : i < 0 ? 31 : 30;
     const pieces = wires.filter(w => w.row >= i).flatMap(({ address, wire, row, lane }) => {
-      const share = (reach(wire, now) - FLOOR_MS) / wire.len * (row + 2) - (i + 1);
+      const share = (reach(wire, now) - FLOOR_MS) / wire.len * (row + 3) - (i + 2);
       if (share <= 0) return [];
       const x = laneX(lane) - left, bend = i < 0 ? 0 : i % 2 ? -2.2 : 2.2;
       const line = part(row === i
@@ -162,6 +165,19 @@ export default class AgentQueue extends View {
         ...(row === i && share >= 1 ? [div().absolute().left(3).top("50%").mt(-3.5).w(7).h(7).rounded(2).bg(t.working)] : [])];
     });
     return div().absolute().top(0).bottom(0).right(i < 0 ? 0 : -GUTTER).w(GUTTER).children(pieces);
+  }
+
+  editorRow(t, collapsed) {
+    const tabs = new Set((spaces().find(s => !s.machine && s.folder?.replace(/\/+$/, "") === home() + "/funny")?.tabs ?? []).map(tab => tab.id));
+    const vim = panes().find(p => tabs.has(p.tab) && p.program?.key === "nvim");
+    const active = Boolean(vim) && focused()?.pane === vim.pane;
+    return h_flex().id("funny-nvim").w_full().h(30).flex_none().items_center().rounded(8).px(8).gap(9)
+      .when(!collapsed, el => el.pl(24)).when(active, el => el.bg(t.raised))
+      .hover(el => el.bg(t.hover)).cursor_pointer().tooltip("Neovim in ~/funny (⌘⇧N)")
+      .on_click(() => run("workflow.funny"))
+      .when(!collapsed, el => el.child(div().flex_1().min_w(0).truncate()
+        .text_color(vim ? t.foreground : t.dim).when(active, el => el.font_bold()).child("funny")))
+      .child(svg("icons/nvim.svg").size(16).flex_none().text_color(vim ? t.ansi2 : t.dim));
   }
 
   render() {
@@ -194,6 +210,10 @@ export default class AgentQueue extends View {
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
+      .child(collapsed ? this.editorRow(t, true) : v_flex().relative().h(EDITOR_H).flex_none()
+        .child(h_flex().h(31).flex_none().pl(16).items_center().text_size(11.5).text_color(t.dim).child("Editor"))
+        .child(div().w_full().pl(8).pr(8 + GUTTER).child(this.editorRow(t, false)))
+        .child(this.wirePieces(wires, -2, t)))
       .child(h_flex().relative().h(31).flex_none().pl(16).items_center().text_size(11.5).text_color(t.dim)
         .when(!collapsed, el => el.child("Agents").child(this.wirePieces(wires, -1, t))))
       .child(v_flex().id("agent-list").min_h(0).px(collapsed ? 0 : 8)

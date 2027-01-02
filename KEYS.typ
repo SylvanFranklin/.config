@@ -108,6 +108,7 @@
   ("⌘ G", "herdr: lazyjj for jj, lazygit for git; tern: lazygit"),
   ("⌘ ⇧ G", "open github"),
   ("⌘ H", "open home space"),
+  ("⌘ ⇧ N", "herdr: go to neovim in ~/funny"),
   ("⌘ J", "herdr: agent grid on / off"),
   ("⌘ E / ⌘ B", "herdr: new codex / claude in the grid or a tab"),
   ("⌘ 1–4", "herdr: go to tab or grid agent"),

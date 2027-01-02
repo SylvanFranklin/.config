@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { nextCommand, run, home, focused, panes, exec, spaces, readTextFile, writeTextFile, notify } from "herdr";
+import { nextCommand, run, home, focused, panes, exec, spaces, machines, readTextFile, writeTextFile, notify } from "herdr";
 // Let fullscreen Codex redraw on resize. Keep one status row above INSERT
 // so the prompt shares Claude's baseline even in a narrow quadrant.
 const codexArgs = ["codex", "-c", 'tui.status_line=["context-remaining","weekly-limit"]'];
@@ -28,8 +28,26 @@ import { goFolder } from "./locations.js";
 // Agents start in the home folder, not in the folder of the shown pane.
 const agentFolder = () => spaces().find(s => s.active)?.machine ? undefined : home();
 
+const localSpace = folder => spaces().find(s => !s.machine && s.folder?.replace(/\/+$/, "") === folder);
+// The Neovim that stays open in ~/funny: the first one in that space.
+const funnyVim = () => {
+  const tabs = new Set((localSpace(home() + "/funny")?.tabs ?? []).map(t => t.id));
+  return panes().find(p => tabs.has(p.tab) && p.program?.key === "nvim");
+};
+function openFunny(focus) {
+  const folder = home() + "/funny", space = localSpace(folder);
+  if (space) {
+    run("tab.new", { space: space.id, folder, argv: ["nvim"], focus });
+    if (focus) run("space.select", { id: space.id });
+  }
+  else run("space.new", { folder, machine: "", argv: ["nvim"], focus });
+}
+
 export default class Workflow extends View {
   init(_props, cx) {
+    this.missing = 0; // checks in a row without the ~/funny Neovim
+    this.tries = 0;   // starts since it was last seen: stop after 3, so a broken Neovim can't fill the tab bar
+    cx.timer.every(2000, () => this.keepSpaces());
     cx.spawn(async cx => { for (;;) {
       const c = await nextCommand();
       const roots = { notes: "/Documents/notes", projects: "", stormyseas: "/stormyseas", movies: "/Movies", config: "/.config", home: "", downloads: "/Downloads" };
@@ -38,6 +56,11 @@ export default class Workflow extends View {
       else if (c === "location-finished") cx.spawn(async () => this.finishLocation());
       else if (c === "yazi") run("tab.new", { name: "yazi", argv: ["yazi"], folder: focused()?.cwd || undefined });
       else if (c === "vim") run("tab.new", { argv: ["nvim"], folder: focused()?.cwd || undefined });
+      else if (c === "funny") {
+        const vim = funnyVim();
+        if (vim) run("pane.focus", { pane: vim.pane });
+        else { this.missing = -5; openFunny(true); }
+      }
       else if (c === "github") cx.spawn(async () => this.openGithub());
       else if (c === "git") run("tab.new", { name: "git", argv: ["lazygit"] });
       else if (c === "next-pane") {
@@ -80,6 +103,20 @@ export default class Workflow extends View {
       cx.notify();
     }});
   }
+  // Keep the home space first and a Neovim open in ~/funny.
+  keepSpaces() {
+    if (machines().find(m => m.name === null)?.layout !== "ready") return;
+    const homeSpace = localSpace(home());
+    if (!homeSpace) { run("space.new", { folder: home(), machine: "", focus: false }); return; }
+    if (spaces()[0]?.id !== homeSpace.id) run("space.move", { id: homeSpace.id, index: 1 });
+    if (funnyVim()) { this.missing = 0; this.tries = 0; }
+    else if (++this.missing >= 2 && this.tries < 3) {
+      this.missing = -5; // give it time to start
+      this.tries++;
+      openFunny(false);
+    }
+  }
+
   async openGithub() {
     const space = spaces().find(s => s.active);
     if (!space) return;

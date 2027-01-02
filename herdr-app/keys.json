@@ -38,6 +38,7 @@
     "cmd-[": "agent.prev",
     "cmd-shift-l": "layout.switch",
     "cmd-n": "spaces-agents.next",
+    "cmd-shift-n": "workflow.funny",
     "cmd-p": "workflow.pi",
     "cmd-y": "border-collie.go",
     "cmd-shift-y": "workflow.yazi",
